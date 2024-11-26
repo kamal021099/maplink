@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./App.css";
 import Map from "./assets/mapplic.svg?react";
+import LocationInputs from "./components/LocationInputs/LocationInputs";
 
 function App() {
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -95,12 +96,12 @@ function App() {
   return (
     // container - this will be fixed
     <div
-      className="w-screen min-h-screen h-screen overflow-hidden bg-black relative flex justify-center items-center"
+      className="w-screen min-h-screen h-screen overflow-hidden bg-white relative flex justify-center items-center"
       ref={containerRef}
     >
       {/* this will take care of pan */}
       <div
-        className="map-panzoom bg-white w-[80%] h-[80%] cursor-grab overflow-hidden"
+        className="map-panzoom bg-white w-[80%] h-[80%] cursor-grab"
         onMouseDown={handleMouseDown} // Start panning on mousedown
         style={{ cursor: isPanning ? "grabbing" : "grab" }} // Change cursor based on panning state
       >
@@ -119,6 +120,7 @@ function App() {
           />
         </div>
       </div>
+      <LocationInputs />
     </div>
   );
 }

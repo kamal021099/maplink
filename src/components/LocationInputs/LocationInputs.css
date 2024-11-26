@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .input-loc {
+    @apply bg-gray-100 rounded-md p-2;
+  }
+}
