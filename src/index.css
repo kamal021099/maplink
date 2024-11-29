@@ -70,3 +70,9 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 } */
+
+html,
+body,
+* {
+  touch-action: none; /* Disables pinch-to-zoom and other touch gestures */
+}

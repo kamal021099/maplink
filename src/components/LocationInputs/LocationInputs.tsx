@@ -4,7 +4,7 @@ import "./LocationInputs.css";
 type Props = {
   loc1?: string;
   loc2?: string;
-  onSubmit: (e: any) => void;
+  onSubmit?: (e: any) => void;
 };
 
 export default function LocationInputs({
