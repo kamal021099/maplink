@@ -3,151 +3,131 @@ import "./App.css";
 import Map from "./assets/mapplic.svg?react";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
 import Details from "./components/Details/Details";
+import panzoom from "panzoom";
+import logo from "./assets/maplink.png";
+
+const idMap: {
+  [key: string]: string;
+} = {
+  g050: "Carrefour",
+  g450: "Zara",
+  g310: "NewYorker",
+  g365: "LC",
+  g370: "Dr. Max",
+};
+const locations: {
+  [key: string]: string;
+} = {
+  V1: "Carrefour",
+  V4: "Zara",
+  V8: "NewYorker",
+  V5: "LC",
+  V6: "Dr. Max",
+};
+const vertexMap: {
+  [key: string]: string;
+} = {
+  g050: "V1",
+  g450: "V4",
+  g310: "V8",
+  g365: "V5",
+  g370: "V6",
+};
 
 function App() {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [scale, setScale] = useState(0.533);
-  const [isPanning, setIsPanning] = useState(false);
-  const lastMousePosition = useRef({ x: 0, y: 0 });
   const mapRef = useRef<SVGSVGElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState(false);
   const [toolTipPos, settoolTipPos] = useState({ x: 0, y: 0 });
+  const [start, setStart] = useState("");
+  const [end, setEnd] = useState("");
+  const [pathData, setpathData] = useState("");
+  const [loc1, setloc1] = useState("");
+  const [loc2, setloc2] = useState("");
 
-  const MAP_WIDTH = 1680; // Width of the map (set according to your map's actual size)
-  const MAP_HEIGHT = 1000; // Height of the map (set according to your map's actual size)
-  const MIN_SCALE = 1; // Minimum zoom scale
-  const MAX_SCALE = 4; // Maximum zoom scale
+  const handleSubmit = () => {
+    const from = vertexMap[loc1];
+    const dest = vertexMap[loc2];
+    if (dest && from) {
+      const shortestPath = graph.dijkstra(from, dest);
+      if (!shortestPath) return;
 
-  const updateTransform = () => {
-    return `matrix(${scale}, 0, 0, ${scale}, 0, 0)`;
+      const coordinatesArr = shortestPath.map((vertex) => {
+        return { x: vertices[vertex].x, y: vertices[vertex].y };
+      });
+
+      const data =
+        `M ${coordinatesArr[0].x} ${coordinatesArr[0].y} ` +
+        coordinatesArr
+          .slice(1)
+          .map((coord) => `L ${coord.x} ${coord.y}`)
+          .join(" ");
+
+      setpathData(data);
+      createSvgMap(data, [[vertices[dest].x, vertices[dest].y]]);
+    }
   };
 
-  const updateTranlation = () => {
-    return `matrix(1, 0, 0, 1, ${position.x} , ${position.y})`;
+  const handleClear = () => {
+    setStart("");
+    setEnd("");
+    setloc1("");
+    setloc2("");
+    setpathData("");
+    // remove svg from dom with id
+    const ele = document.getElementById(loc1);
+    const ele2 = document.getElementById(loc2);
+    if (ele) ele.classList.remove("selected");
+    if (ele2) ele2.classList.remove("selected");
+    const svg = document.getElementById("directions");
+    if (svg) {
+      svg.remove();
+    }
   };
 
-  const handleWheel = (e) => {
-    e.preventDefault(); // Prevent default scroll behavior
-    const delta = Math.sign(e.deltaY); // Determine scroll direction
-    const newScale = Math.max(
-      MIN_SCALE,
-      Math.min(MAX_SCALE, scale - delta * 0.3)
-    ); // Adjust scale with limits
-    // console.log(scale - delta * 0.1);
+  const handleMouseEnter = (event: any) => {
+    console.log(event);
+    event.stopPropagation();
+    event.target.classList.add("hovered-svg-1");
+    // console.log(`Mouse entered: ${event.target.id}`);
+    setHovered(true);
+    // Get the path element
+    const path = event.target;
 
-    // let newX = position.x;
-    console.log(e.clientX, e.clientY);
-    const nx = e.clientX * delta * newScale - e.clientX;
-    const ny = e.clientY * delta * newScale - e.clientY;
-    // setPosition({ x: nx, y: ny });
+    // Step 1: Get the bounding box of the path
+    const bbox = path.getBBox();
 
-    setScale(newScale); // Update the scale
+    // Step 2: Calculate the center in the SVG's coordinate system
+    const centerX = bbox.x + bbox.width / 2;
+    const centerY = bbox.y + bbox.height / 2;
+
+    // Step 3: Transform to screen coordinates
+    const svg = path.ownerSVGElement;
+    const matrix = path.getScreenCTM();
+    const point = svg.createSVGPoint();
+    point.x = centerX;
+    point.y = centerY;
+
+    const screenPoint = point.matrixTransform(matrix);
+    settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
   };
-
-  const handleMouseDown = (e) => {
-    console.log(e.preventDefault());
-    setIsPanning(true);
-    lastMousePosition.current = { x: e.clientX, y: e.clientY }; // Store the initial mouse position
+  const handleMouseLeave = (event: any) => {
+    event.target.classList.remove("hovered-svg-1");
+    // console.log(`Mouse left: ${event.target.id}`);
+    setHovered(false);
   };
-
-  const handleMouseMove = (e) => {
-    if (!isPanning) return; // Only pan if we are currently panning
-
-    const dx = e.clientX - lastMousePosition.current.x; // Change in mouse position
-    const dy = e.clientY - lastMousePosition.current.y;
-
-    setPosition((prevPosition) => {
-      const newX = prevPosition.x + dx;
-      const newY = prevPosition.y + dy;
-
-      console.log(containerRef.current?.clientWidth);
-      console.log(containerRef.current?.clientHeight);
-      const MAP_WIDTH = containerRef.current?.clientWidth;
-      const MAP_HEIGHT = containerRef.current?.clientHeight;
-
-      // Limit panning based on scale
-      // const limitedX = Math.min(
-      //   0,
-      //   Math.max(newX, containerRef.current?.clientWidth - MAP_WIDTH * scale)
-      // );
-      // const limitedY = Math.min(
-      //   0,
-      //   Math.max(newY, containerRef.current?.clientHeight - MAP_HEIGHT * scale)
-      // );
-
-      const containerWidth = containerRef.current?.clientWidth || 0;
-      const containerHeight = containerRef.current?.clientHeight || 0;
-      const mapWidth = MAP_WIDTH * scale;
-      const mapHeight = MAP_HEIGHT * scale;
-
-      const limitedX = Math.max(
-        Math.min(newX, 0), // Don't allow panning beyond the left edge
-        containerWidth - mapWidth // Don't allow panning beyond the right edge
-      );
-
-      const limitedY = Math.max(
-        Math.min(newY, 0), // Don't allow panning beyond the top edge
-        containerHeight - mapHeight // Don't allow panning beyond the bottom edge
-      );
-
-      return { x: limitedX, y: limitedY };
-    });
-
-    lastMousePosition.current = { x: e.clientX, y: e.clientY }; // Update last mouse position
-  };
-
-  const handleMouseUp = () => {
-    setIsPanning(false); // Stop panning
+  const handleClick = (event) => {
+    const id = event.target.id;
+    if (loc1 === "" && loc2 === "") {
+      setloc1(id);
+      event.target.classList.add("selected");
+    } else if (loc1 !== "" && loc2 === "") {
+      setloc2(id);
+      event.target.classList.add("selected");
+    }
   };
 
   useEffect(() => {
-    // window.addEventListener("wheel", handleWheel, { passive: false }); // Add wheel event listener
-    window.addEventListener("mousemove", handleMouseMove); // Add mousemove event listener
-    window.addEventListener("mouseup", handleMouseUp); // Add mouseup event listener
-
-    return () => {
-      // window.removeEventListener("wheel", handleWheel); // Clean up on unmount
-      window.removeEventListener("mousemove", handleMouseMove); // Clean up
-      window.removeEventListener("mouseup", handleMouseUp); // Clean up
-    };
-  }, [isPanning]);
-
-  useEffect(() => {
-    const preventDefaultZoom = (e) => {
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault(); // Prevent browser zoom on pinch or ctrl+scroll
-      }
-    };
-
-    window.addEventListener("wheel", preventDefaultZoom, { passive: false });
-
-    return () => {
-      window.removeEventListener("wheel", preventDefaultZoom);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleMouseEnter = (event: any) => {
-      const path = event.target;
-      event.target.classList.add("hovered-svg-1");
-      console.log(`Mouse entered: ${event.target.id}`);
-      setHovered(true);
-      const rect = path.getBoundingClientRect();
-
-      // Calculate center of the path
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
-
-      settoolTipPos({ x: centerX, y: centerY });
-    };
-
-    const handleMouseLeave = (event: any) => {
-      event.target.classList.remove("hovered-svg-1");
-      console.log(`Mouse left: ${event.target.id}`);
-      setHovered(false);
-    };
-
     // Select the SVG directly from the document by its id
     const svgElement = document.getElementById(
       "promenada-craiova-ground_00000139286873048223725580000001624124750111928240_"
@@ -158,6 +138,7 @@ function App() {
       elementsWithId.forEach((element) => {
         element.addEventListener("mouseover", handleMouseEnter);
         element.addEventListener("mouseleave", handleMouseLeave);
+        // element.addEventListener("click", handleClick);
       });
 
       // Cleanup event listeners on unmount
@@ -165,49 +146,165 @@ function App() {
         elementsWithId.forEach((element) => {
           element.removeEventListener("mouseenter", handleMouseEnter);
           element.removeEventListener("mouseleave", handleMouseLeave);
+          // element.removeEventListener("click", handleClick);
         });
       };
     }
   }, []);
 
+  function createSvgMap(pathData, circleCoordinates) {
+    // Create SVG element
+    const svgNamespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNamespace, "svg");
+    svg.setAttribute("viewBox", "0 0 1680 1000");
+    svg.setAttribute("id", "directions");
+    svg.setAttribute(
+      "style",
+      "cursor: crosshair; pointer-events: none; position: absolute; top: 0px; left: 0px;"
+    );
+
+    // Create group for path and circles
+    const group = document.createElementNS(svgNamespace, "g");
+
+    // Create solid path
+    const solidPath = document.createElementNS(svgNamespace, "path");
+    solidPath.setAttribute("class", "mapplic-routes-line");
+    solidPath.setAttribute("stroke", "#e94b4b");
+    solidPath.setAttribute("stroke-opacity", "0.3");
+    solidPath.setAttribute("stroke-width", "6");
+    solidPath.setAttribute("stroke-linecap", "round");
+    solidPath.setAttribute("fill", "none");
+    solidPath.setAttribute("d", pathData);
+    solidPath.setAttribute(
+      "style",
+      `
+        stroke-dasharray: 0;
+        stroke-dashoffset: 0;
+        transition-delay: 0.4s;
+        transition-timing-function: ease-in-out;
+        transition-duration: 2s;
+        transition-property: stroke-dashoffset;
+    `
+    );
+    group.appendChild(solidPath);
+
+    // Create dashed path
+    const dashedPath = document.createElementNS(svgNamespace, "path");
+    dashedPath.setAttribute("class", "mapplic-routes-dashed");
+    dashedPath.setAttribute("stroke", "#e94b4b");
+    dashedPath.setAttribute("stroke-opacity", "1");
+    dashedPath.setAttribute("stroke-width", "3");
+    dashedPath.setAttribute("stroke-dasharray", "6 9");
+    dashedPath.setAttribute("stroke-linecap", "round");
+    dashedPath.setAttribute("fill", "none");
+    dashedPath.setAttribute("d", pathData);
+    // Add animation using inline CSS
+    dashedPath.setAttribute(
+      "style",
+      `
+      stroke-dasharray: 6 9;
+      stroke-dashoffset: 18; /* Match the dash array length for smooth looping */
+      animation: dashmove 2s linear infinite;
+  `
+    );
+    group.appendChild(dashedPath);
+
+    // Add CSS for the animation
+    const style = document.createElement("style");
+    style.textContent = `
+@keyframes dashmove {
+    from {
+        stroke-dashoffset: 18;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+`;
+    document.head.appendChild(style);
+
+    // Create circles with animations
+    circleCoordinates.forEach(([cx, cy]) => {
+      // Outer animated circle
+      const outerCircle = document.createElementNS(svgNamespace, "circle");
+      outerCircle.setAttribute("cx", cx);
+      outerCircle.setAttribute("cy", cy);
+      outerCircle.setAttribute("fill", "none");
+      outerCircle.setAttribute("r", "6");
+      outerCircle.setAttribute("stroke", "#e94b4b");
+      outerCircle.setAttribute("stroke-width", "1");
+
+      const animateR = document.createElementNS(svgNamespace, "animate");
+      animateR.setAttribute("attributeName", "r");
+      animateR.setAttribute("from", "6");
+      animateR.setAttribute("to", "12");
+      animateR.setAttribute("dur", "1.5s");
+      animateR.setAttribute("begin", "0s");
+      animateR.setAttribute("repeatCount", "indefinite");
+
+      const animateOpacity = document.createElementNS(svgNamespace, "animate");
+      animateOpacity.setAttribute("attributeName", "opacity");
+      animateOpacity.setAttribute("from", "1");
+      animateOpacity.setAttribute("to", "0");
+      animateOpacity.setAttribute("dur", "1.5s");
+      animateOpacity.setAttribute("begin", "0s");
+      animateOpacity.setAttribute("repeatCount", "indefinite");
+
+      outerCircle.appendChild(animateR);
+      outerCircle.appendChild(animateOpacity);
+
+      // Inner static circle
+      const innerCircle = document.createElementNS(svgNamespace, "circle");
+      innerCircle.setAttribute("cx", cx);
+      innerCircle.setAttribute("cy", cy);
+      innerCircle.setAttribute("fill", "#e94b4b");
+      innerCircle.setAttribute("r", "6");
+
+      group.appendChild(outerCircle);
+      group.appendChild(innerCircle);
+    });
+
+    // Append group to SVG
+    svg.appendChild(group);
+
+    // Append SVG to the specified div
+    const targetDiv = document.getElementById("targetDiv");
+    if (targetDiv) {
+      targetDiv.appendChild(svg);
+    } else {
+      console.error(`Div with ID not found.`);
+    }
+  }
+
+  useEffect(() => {
+    // just grab a DOM element
+    const element = document.querySelector("#targetDiv") as HTMLElement;
+    panzoom(element);
+  }, []);
+
   return (
     // container - this will be fixed
-    <div
-      className="flex flex-col w-screen min-h-screen h-screen overflow-hidden bg-white relative justify-center items-center touch-none z-0"
-      ref={containerRef}
-    >
+
+    <div className="flex flex-col w-screen min-h-screen h-screen overflow-hidden bg-white relative justify-center items-center touch-none z-0">
       {/* this will take care of pan */}
       <div
-        className="map-panzoom touch-none bg-amber-400 w-[90%] h-[90%] cursor-grab z-0 relative"
-        onMouseDown={handleMouseDown} // Start panning on mousedown
-        style={{
-          cursor: isPanning ? "grabbing" : "grab",
-          transform: updateTranlation(),
-        }}
+        ref={containerRef}
+        id="targetDiv"
+        className="map-panzoom touch-none bg-white w-fit h-fit cursor-grab z-0 relative"
       >
         {/* this will take care of zoom */}
-        <div
-          className="map-zoom bg-black relative overflow-visible min-w-[100%] z-0 aspect-[1.68/1]"
-          onWheel={handleWheel}
-          style={{ transform: updateTransform() }} // Apply the transformation
-        >
-          {/* testing another div here  */}
-          {/* and it worked */}
-          <div className="w-[1680px] h-[1000px]">
-            <Map
-              ref={mapRef}
-              style={{
-                width: "100%",
-                height: "auto",
-              }}
-            />
-          </div>
-        </div>
+        <Map
+          onClick={handleClick}
+          ref={mapRef}
+          style={{
+            width: "100%",
+            height: "auto",
+          }}
+        />
+        {/* add svg here same size as map programatically */}
+
         {/* this will take care of details overlay and is relative to the map-panzoom */}
-        <div
-          style={{ transform: updateTransform() }} // Apply the transformation
-          className="map-overlay absolute bg-red-500 inset-0 opacity-35 touch-none z-0 pointer-events-none"
-        >
+        <div className="map-overlay absolute inset-0 touch-none z-0 pointer-events-none">
           {/* give dynamic position to details */}
           {hovered && (
             <Details
@@ -220,7 +317,15 @@ function App() {
           )}
         </div>
       </div>
-      <LocationInputs />
+      <LocationInputs
+        handleSubmit={handleSubmit}
+        handleClear={handleClear}
+        loc1={idMap[loc1]}
+        loc2={idMap[loc2]}
+      />
+      <div className="absolute right-8 bottom-8 w-[400px] h-auto">
+        <img src={logo} alt="logo" className="w-full object-contain" />
+      </div>
     </div>
   );
 }
@@ -302,7 +407,16 @@ class WeightedGraph {
   }
 }
 
-let vertices = {
+type Coordinate = {
+  x: number;
+  y: number;
+};
+
+type Vertices = {
+  [key: string]: Coordinate;
+};
+
+const vertices: Vertices = {
   V1: { x: 634, y: 434 },
   V2: { x: 644, y: 452 },
   V3: { x: 650, y: 460 },
@@ -361,7 +475,5 @@ Object.keys(vertices).forEach(function (key, index) {
 edgesArr2.forEach((edge) => {
   graph.addEdge(edge.vertex1, edge.vertex2, edge.weight);
 });
-
-console.log(vertices);
 
 export default App;

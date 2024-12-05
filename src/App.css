@@ -1,5 +1,10 @@
 .hovered-svg-1 {
   /* background-color: red; */
-  /* fill: red; */
+  fill: white;
+  stroke: #26a9e0;
+}
+.selected {
+  /* background-color: red; */
+  fill: white;
   stroke: #26a9e0;
 }
