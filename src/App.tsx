@@ -1,14 +1,17 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useRef, useEffect } from "react";
 import "./App.css";
-import Map from "./assets/mapplic.svg?react";
+// import Map from "./assets/mapplic.svg?react";
+import Map from "./assets/mapplic.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
-import Details from "./components/Details/Details";
+// import Details from "./components/Details/Details";
 import panzoom from "panzoom";
 import logo from "./assets/maplink.png";
-import { edges, vertices, vertexMap, idMap, locations } from "./utils/data";
+import { edges, vertices, vertexMap, idMap } from "./utils/data";
 import { makeGraph } from "./utils/graph";
-import Panzoom from "@panzoom/panzoom";
+// import Panzoom from "@panzoom/panzoom";
+import Download from "./components/Drawer/Download";
 
 const graph = makeGraph(vertices, edges);
 
@@ -22,6 +25,7 @@ function App() {
   const [pathData, setpathData] = useState("");
   const [loc1, setloc1] = useState("");
   const [loc2, setloc2] = useState("");
+  const [downloadOpen, setdownloadOpen] = useState<boolean>(false);
 
   // finds shortest path and adds svg
   const handleSubmit = () => {
@@ -68,26 +72,7 @@ function App() {
     // console.log(event);
     event.stopPropagation();
     event.target.classList.add("hovered-svg-1");
-    // console.log(`Mouse entered: ${event.target.id}`);
     setHovered(true);
-    // Get the path element
-    const path = event.target;
-
-    // Step 1: Get the bounding box of the path
-    const bbox = path.getBBox();
-
-    // Step 2: Calculate the center in the SVG's coordinate system
-    const centerX = bbox.x + bbox.width / 2;
-    const centerY = bbox.y + bbox.height / 2;
-
-    // Step 3: Transform to screen coordinates
-    const svg = path.ownerSVGElement;
-    const matrix = path.getCTM();
-    const point = svg.createSVGPoint();
-    point.x = centerX;
-    point.y = centerY;
-    const screenPoint = point.matrixTransform(matrix);
-    settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
   };
   const handleMouseLeave = (event: any) => {
     event.target.classList.remove("hovered-svg-1");
@@ -247,34 +232,66 @@ function App() {
     // Append group to SVG
     svg.appendChild(group);
 
-    // Append SVG to the specified div
-    const targetDiv = document.getElementById("targetDiv");
-    if (targetDiv) {
-      targetDiv.appendChild(svg);
-    } else {
-      console.error(`Div with ID not found.`);
+    if (mapRef.current) {
+      mapRef.current.appendChild(svg);
     }
   }
 
   useEffect(() => {
     // just grab a DOM element
     const element = document.querySelector("#targetDiv") as HTMLElement;
-    const testChild = document.querySelector("#testChild") as HTMLElement;
-    const panzoom = Panzoom(element, { exclue: [testChild] });
-    const panzoom2 = Panzoom(testChild, {
-      exclue: [testChild],
-      setTransform: (element, { x, y, scale }) => {
-        // Adjust the panning according to the parent's scale
-        const parentScale = panzoom.getScale();
-        console.log({ parentScale });
-        console.log({ x, y, scale });
-        // panzoom2.reset();
-        panzoom2.setStyle("transform", `scale(${1}) translate(${x}px, ${y}px)`);
-      },
+    const pz = panzoom(element);
+    // const panzoom = Panzoom(element);
+    // element.addEventListener("wheel", panzoom.zoomWithWheel);
+
+    pz.on("pan", () => {
+      console.log("panning");
+      // Get the path element
+      const path = document.querySelector(".hovered-svg-1") as SVGPathElement;
+      // Step 1: Get the bounding box of the path
+      if (path) {
+        const bbox = path.getBBox();
+        const t = pz.getTransform();
+        // Step 2: Calculate the center in the SVG's coordinate system
+        const centerX = bbox.x + bbox.width / 2 + t.x / t.scale;
+        const centerY = bbox.y + bbox.height / 2 + t.y / t.scale;
+        console.log({ centerX, centerY });
+        // Step 3: Transform to screen coordinates
+        const svg = path.ownerSVGElement;
+        const matrix = path.getCTM();
+        if (svg) {
+          const point = svg.createSVGPoint();
+          point.x = centerX;
+          point.y = centerY;
+          const screenPoint = point.matrixTransform(matrix);
+          settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
+        }
+      }
     });
-    // panzoom(element);
-    element.addEventListener("wheel", panzoom.zoomWithWheel);
-    // testChild.addEventListener("wheel", panzoom2.zoomWithWheel);
+    pz.on("zoom", () => {
+      console.log("zooming");
+      // Get the path element
+      const path = document.querySelector(".hovered-svg-1") as SVGPathElement;
+      // Step 1: Get the bounding box of the path
+      if (path) {
+        const bbox = path.getBBox();
+        const t = pz.getTransform();
+        // Step 2: Calculate the center in the SVG's coordinate system
+        const centerX = bbox.x + bbox.width / 2 + t.x / t.scale;
+        const centerY = bbox.y + bbox.height / 2 + t.y / t.scale;
+        console.log({ bbox, t, centerX, centerY });
+        // Step 3: Transform to screen coordinates
+        const svg = path.ownerSVGElement;
+        const matrix = path.getCTM();
+        if (svg) {
+          const point = svg.createSVGPoint();
+          point.x = centerX;
+          point.y = centerY;
+          const screenPoint = point.matrixTransform(matrix);
+          settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
+        }
+      }
+    });
   }, []);
 
   return (
@@ -295,9 +312,9 @@ function App() {
         />
       </div>
       {/* give dynamic position to details */}
-      <div
+      {/* <div
         id="testChild"
-        className="map-overlay absolute inset-0 touch-none z-0 pointer-events-none panzoom-exclude"
+        className="map-overlay absolute w-fit h-fit touch-none z-0 pointer-events-none"
       >
         {hovered && (
           <Details
@@ -308,7 +325,7 @@ function App() {
             }}
           />
         )}
-      </div>
+      </div> */}
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
@@ -318,6 +335,13 @@ function App() {
       <div className="absolute right-8 bottom-8 w-[400px] h-auto">
         <img src={logo} alt="logo" className="w-full object-contain" />
       </div>
+
+      <Download
+        svgRef={mapRef.current as any}
+        onOpen={() => setdownloadOpen(true)}
+        open={downloadOpen}
+        onClose={() => setdownloadOpen(false)}
+      />
     </div>
   );
 }
