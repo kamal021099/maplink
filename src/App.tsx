@@ -1,38 +1,16 @@
-import React, { useState, useRef, useEffect, SyntheticEvent } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useState, useRef, useEffect } from "react";
 import "./App.css";
 import Map from "./assets/mapplic.svg?react";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
 import Details from "./components/Details/Details";
 import panzoom from "panzoom";
 import logo from "./assets/maplink.png";
+import { edges, vertices, vertexMap, idMap, locations } from "./utils/data";
+import { makeGraph } from "./utils/graph";
+import Panzoom from "@panzoom/panzoom";
 
-const idMap: {
-  [key: string]: string;
-} = {
-  g050: "Carrefour",
-  g450: "Zara",
-  g310: "NewYorker",
-  g365: "LC",
-  g370: "Dr. Max",
-};
-const locations: {
-  [key: string]: string;
-} = {
-  V1: "Carrefour",
-  V4: "Zara",
-  V8: "NewYorker",
-  V5: "LC",
-  V6: "Dr. Max",
-};
-const vertexMap: {
-  [key: string]: string;
-} = {
-  g050: "V1",
-  g450: "V4",
-  g310: "V8",
-  g365: "V5",
-  g370: "V6",
-};
+const graph = makeGraph(vertices, edges);
 
 function App() {
   const mapRef = useRef<SVGSVGElement | null>(null);
@@ -45,6 +23,7 @@ function App() {
   const [loc1, setloc1] = useState("");
   const [loc2, setloc2] = useState("");
 
+  // finds shortest path and adds svg
   const handleSubmit = () => {
     const from = vertexMap[loc1];
     const dest = vertexMap[loc2];
@@ -86,7 +65,7 @@ function App() {
   };
 
   const handleMouseEnter = (event: any) => {
-    console.log(event);
+    // console.log(event);
     event.stopPropagation();
     event.target.classList.add("hovered-svg-1");
     // console.log(`Mouse entered: ${event.target.id}`);
@@ -103,11 +82,10 @@ function App() {
 
     // Step 3: Transform to screen coordinates
     const svg = path.ownerSVGElement;
-    const matrix = path.getScreenCTM();
+    const matrix = path.getCTM();
     const point = svg.createSVGPoint();
     point.x = centerX;
     point.y = centerY;
-
     const screenPoint = point.matrixTransform(matrix);
     settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
   };
@@ -116,22 +94,24 @@ function App() {
     // console.log(`Mouse left: ${event.target.id}`);
     setHovered(false);
   };
-  const handleClick = (event) => {
+  interface ClickEvent extends React.MouseEvent<SVGElement, MouseEvent> {
+    target: SVGElement & { id: string };
+  }
+  const handleClick = (event: ClickEvent) => {
     const id = event.target.id;
-    if (loc1 === "" && loc2 === "") {
+    if (loc1 === "") {
       setloc1(id);
       event.target.classList.add("selected");
-    } else if (loc1 !== "" && loc2 === "") {
+    } else if (loc2 === "") {
       setloc2(id);
       event.target.classList.add("selected");
     }
+    return;
   };
 
+  // adding events
   useEffect(() => {
-    // Select the SVG directly from the document by its id
-    const svgElement = document.getElementById(
-      "promenada-craiova-ground_00000139286873048223725580000001624124750111928240_"
-    );
+    const svgElement = document.getElementById("MLOC-ground");
 
     if (svgElement) {
       const elementsWithId = svgElement.querySelectorAll("[id]");
@@ -152,7 +132,7 @@ function App() {
     }
   }, []);
 
-  function createSvgMap(pathData, circleCoordinates) {
+  function createSvgMap(pathData: any, circleCoordinates: any) {
     // Create SVG element
     const svgNamespace = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(svgNamespace, "svg");
@@ -279,20 +259,32 @@ function App() {
   useEffect(() => {
     // just grab a DOM element
     const element = document.querySelector("#targetDiv") as HTMLElement;
-    panzoom(element);
+    const testChild = document.querySelector("#testChild") as HTMLElement;
+    const panzoom = Panzoom(element, { exclue: [testChild] });
+    const panzoom2 = Panzoom(testChild, {
+      exclue: [testChild],
+      setTransform: (element, { x, y, scale }) => {
+        // Adjust the panning according to the parent's scale
+        const parentScale = panzoom.getScale();
+        console.log({ parentScale });
+        console.log({ x, y, scale });
+        // panzoom2.reset();
+        panzoom2.setStyle("transform", `scale(${1}) translate(${x}px, ${y}px)`);
+      },
+    });
+    // panzoom(element);
+    element.addEventListener("wheel", panzoom.zoomWithWheel);
+    // testChild.addEventListener("wheel", panzoom2.zoomWithWheel);
   }, []);
 
   return (
-    // container - this will be fixed
-
     <div className="flex flex-col w-screen min-h-screen h-screen overflow-hidden bg-white relative justify-center items-center touch-none z-0">
-      {/* this will take care of pan */}
+      {/* this will take care of pan and zoom */}
       <div
         ref={containerRef}
         id="targetDiv"
-        className="map-panzoom touch-none bg-white w-fit h-fit cursor-grab z-0 relative"
+        className="map-panzoom touch-none bg-white w-fit h-fit cursor-grab z-0"
       >
-        {/* this will take care of zoom */}
         <Map
           onClick={handleClick}
           ref={mapRef}
@@ -301,21 +293,21 @@ function App() {
             height: "auto",
           }}
         />
-        {/* add svg here same size as map programatically */}
-
-        {/* this will take care of details overlay and is relative to the map-panzoom */}
-        <div className="map-overlay absolute inset-0 touch-none z-0 pointer-events-none">
-          {/* give dynamic position to details */}
-          {hovered && (
-            <Details
-              styles={{
-                top: `${toolTipPos.y}px`,
-                left: `${toolTipPos.x}px`,
-                transform: "translate(-50%, -50%)",
-              }}
-            />
-          )}
-        </div>
+      </div>
+      {/* give dynamic position to details */}
+      <div
+        id="testChild"
+        className="map-overlay absolute inset-0 touch-none z-0 pointer-events-none panzoom-exclude"
+      >
+        {hovered && (
+          <Details
+            styles={{
+              top: `${toolTipPos.y}px`,
+              left: `${toolTipPos.x}px`,
+              transform: "translate(-50%, -50%)",
+            }}
+          />
+        )}
       </div>
       <LocationInputs
         handleSubmit={handleSubmit}
@@ -329,151 +321,5 @@ function App() {
     </div>
   );
 }
-
-class WeightedGraph {
-  constructor() {
-    this.adjacencyList = {};
-  }
-
-  addVertex(vertex) {
-    if (!this.adjacencyList[vertex]) {
-      this.adjacencyList[vertex] = [];
-    }
-  }
-
-  addEdge(vertex1, vertex2, weight) {
-    this.adjacencyList[vertex1].push({ node: vertex2, weight });
-    this.adjacencyList[vertex2].push({ node: vertex1, weight });
-  }
-
-  removeEdge(vertex1, vertex2) {
-    this.adjacencyList[vertex1] = this.adjacencyList[vertex1].filter(
-      (edge) => edge.node !== vertex2
-    );
-    this.adjacencyList[vertex2] = this.adjacencyList[vertex2].filter(
-      (edge) => edge.node !== vertex1
-    );
-  }
-
-  removeVertex(vertex) {
-    const edges = this.adjacencyList[vertex];
-    for (const edge of edges) {
-      this.removeEdge(vertex, edge.node);
-    }
-    delete this.adjacencyList[vertex];
-  }
-
-  dijkstra(startVertex, endVertex) {
-    const distances = {};
-    const previous = {};
-    const queue = new PriorityQueue();
-
-    // Initialize distances and previous nodes
-    for (const vertex in this.adjacencyList) {
-      distances[vertex] = Infinity;
-      previous[vertex] = null;
-    }
-    distances[startVertex] = 0;
-
-    // Enqueue the start vertex
-    queue.enqueue(startVertex, 0);
-
-    while (!queue.isEmpty()) {
-      const { node, priority } = queue.dequeue();
-
-      if (node === endVertex) {
-        const path = [];
-        let current = endVertex;
-        while (current !== null) {
-          path.unshift(current);
-          current = previous[current];
-        }
-        return path;
-      }
-
-      if (priority > distances[node]) continue;
-
-      for (const neighbor of this.adjacencyList[node]) {
-        const altDistance = distances[node] + neighbor.weight;
-        if (altDistance < distances[neighbor.node]) {
-          distances[neighbor.node] = altDistance;
-          previous[neighbor.node] = node;
-          queue.enqueue(neighbor.node, altDistance);
-        }
-      }
-    }
-
-    return null; // No path found
-  }
-}
-
-type Coordinate = {
-  x: number;
-  y: number;
-};
-
-type Vertices = {
-  [key: string]: Coordinate;
-};
-
-const vertices: Vertices = {
-  V1: { x: 634, y: 434 },
-  V2: { x: 644, y: 452 },
-  V3: { x: 650, y: 460 },
-  V4: { x: 702, y: 547 },
-  V5: { x: 814, y: 407 },
-  V6: { x: 872, y: 391 },
-  V7: { x: 539, y: 499 },
-  V8: { x: 443, y: 540 },
-};
-
-const edges = "1 2 2 3 3 4 3 5 5 6 2 7 7 8";
-
-const edgesArr = edges.split(" ");
-const edgesArr2 = [];
-for (let k = 0; k < edgesArr.length; k += 2) {
-  const obj = {};
-  const vertex1 = `V${edgesArr[k]}`;
-  const vertex2 = `V${edgesArr[k + 1]}`;
-  const x = vertices[vertex1].x - vertices[vertex2].x;
-  const y = vertices[vertex1].y - vertices[vertex2].y;
-  const weight = Math.sqrt(x * x + y * y);
-
-  obj.vertex1 = `V${edgesArr[k]}`;
-  obj.vertex2 = `V${edgesArr[k + 1]}`;
-  obj.weight = weight;
-
-  edgesArr2.push(obj);
-}
-
-class PriorityQueue {
-  constructor() {
-    this.queue = [];
-  }
-
-  enqueue(node, priority) {
-    this.queue.push({ node, priority });
-    this.queue.sort((a, b) => a.priority - b.priority);
-  }
-
-  dequeue() {
-    return this.queue.shift();
-  }
-
-  isEmpty() {
-    return this.queue.length === 0;
-  }
-}
-
-// Example usage:
-const graph = new WeightedGraph();
-
-Object.keys(vertices).forEach(function (key, index) {
-  graph.addVertex(key);
-});
-
-edgesArr2.forEach((edge) => {
-  graph.addEdge(edge.vertex1, edge.vertex2, edge.weight);
-});
 
 export default App;
