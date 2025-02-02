@@ -15,7 +15,7 @@ export default function LocationInputs({
   handleClear,
 }: Props) {
   return (
-    <div className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8">
+    <div className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8 z-10">
       <p className="font-bold">Directions</p>
       <div className="flex flex-col gap-3">
         <input

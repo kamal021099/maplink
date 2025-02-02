@@ -1,31 +1,54 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, MouseEventHandler } from "react";
 import "./App.css";
-// import Map from "./assets/mapplic.svg?react";
 import Map from "./assets/mapplic.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
-// import Details from "./components/Details/Details";
-import panzoom from "panzoom";
 import logo from "./assets/maplink.png";
 import { edges, vertices, vertexMap, idMap } from "./utils/data";
 import { makeGraph } from "./utils/graph";
-// import Panzoom from "@panzoom/panzoom";
 import Download from "./components/Drawer/Download";
+import Details from "./components/Details/Details";
 
 const graph = makeGraph(vertices, edges);
 
 function App() {
+  const startPosition = useRef({ x: 0, y: 0 });
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isGrabbing, setisGrabbing] = useState<boolean>();
+  const [scale, setScale] = useState(1);
+  //
+
   const mapRef = useRef<SVGSVGElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [hovered, setHovered] = useState(false);
-  const [toolTipPos, settoolTipPos] = useState({ x: 0, y: 0 });
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [pathData, setpathData] = useState("");
   const [loc1, setloc1] = useState("");
   const [loc2, setloc2] = useState("");
   const [downloadOpen, setdownloadOpen] = useState<boolean>(false);
+  const [hoveredPath, sethoveredPath] = useState("");
+
+  const handleMouseUp: MouseEventHandler<HTMLDivElement> = (e) => {
+    (e.target as HTMLElement).style.cursor = "grab";
+    setisGrabbing(false);
+  };
+  const handleMouseDown: MouseEventHandler<HTMLDivElement> = (e) => {
+    (e.target as HTMLElement).style.cursor = "grabbing";
+    setisGrabbing(true);
+    startPosition.current = {
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    };
+  };
+  const handleMouseMove: MouseEventHandler<HTMLDivElement> = (e) => {
+    if (isGrabbing) {
+      const newX = e.clientX - startPosition.current.x;
+      const newY = e.clientY - startPosition.current.y;
+      setPosition({ x: newX, y: newY });
+    }
+  };
 
   // finds shortest path and adds svg
   const handleSubmit = () => {
@@ -72,22 +95,48 @@ function App() {
     // console.log(event);
     event.stopPropagation();
     event.target.classList.add("hovered-svg-1");
+    sethoveredPath(event.target.id);
     setHovered(true);
+    const path = document.querySelector(
+      "#" + event.target.id
+    ) as SVGGraphicsElement;
+    if (!path) return;
+    const svgContainer = document.querySelector(
+      "#svg-container"
+    ) as HTMLElement;
+    const mapOverlay = document.querySelector("#map-overlay");
+    const svgContainerRect = svgContainer?.getBoundingClientRect();
+
+    // setting the same dimensions for the overlay as the svg container
+    (mapOverlay as HTMLElement).style.width = `${svgContainerRect?.width}px`;
+    (mapOverlay as HTMLElement).style.height = `${svgContainerRect?.height}px`;
+    // get center of the path
+    const pathRect = path.getBoundingClientRect();
+    //
+    if (path && svgContainer) {
+      setdetailPos({
+        x: pathRect.x - svgContainerRect.x + pathRect.width / 2,
+        y: pathRect.y - svgContainerRect.y + pathRect.height / 5,
+      });
+    }
   };
   const handleMouseLeave = (event: any) => {
     event.target.classList.remove("hovered-svg-1");
-    // console.log(`Mouse left: ${event.target.id}`);
     setHovered(false);
   };
-  interface ClickEvent extends React.MouseEvent<SVGElement, MouseEvent> {
-    target: SVGElement & { id: string };
-  }
-  const handleClick = (event: ClickEvent) => {
+
+  const loc1Ref = useRef("");
+  const loc2Ref = useRef("");
+  useEffect(() => {
+    loc1Ref.current = loc1;
+    loc2Ref.current = loc2;
+  }, [loc1, loc2]);
+  const handleClick = (event: any) => {
     const id = event.target.id;
-    if (loc1 === "") {
+    if (loc1Ref.current === "") {
       setloc1(id);
       event.target.classList.add("selected");
-    } else if (loc2 === "") {
+    } else if (loc2Ref.current === "") {
       setloc2(id);
       event.target.classList.add("selected");
     }
@@ -96,25 +145,26 @@ function App() {
 
   // adding events
   useEffect(() => {
-    const svgElement = document.getElementById("MLOC-ground");
+    Object.keys(idMap).map((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("mouseenter", handleMouseEnter);
+        el.addEventListener("mouseleave", handleMouseLeave);
+        el.addEventListener("click", handleClick);
+      }
+    });
 
-    if (svgElement) {
-      const elementsWithId = svgElement.querySelectorAll("[id]");
-      elementsWithId.forEach((element) => {
-        element.addEventListener("mouseover", handleMouseEnter);
-        element.addEventListener("mouseleave", handleMouseLeave);
-        // element.addEventListener("click", handleClick);
+    // Cleanup event listeners on unmount
+    return () => {
+      Object.keys(idMap).map((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.removeEventListener("mouseenter", handleMouseEnter);
+          el.removeEventListener("mouseleave", handleMouseLeave);
+          el.removeEventListener("click", handleClick);
+        }
       });
-
-      // Cleanup event listeners on unmount
-      return () => {
-        elementsWithId.forEach((element) => {
-          element.removeEventListener("mouseenter", handleMouseEnter);
-          element.removeEventListener("mouseleave", handleMouseLeave);
-          // element.removeEventListener("click", handleClick);
-        });
-      };
-    }
+    };
   }, []);
 
   function createSvgMap(pathData: any, circleCoordinates: any) {
@@ -237,111 +287,145 @@ function App() {
     }
   }
 
+  const [detailPos, setdetailPos] = useState();
   useEffect(() => {
-    // just grab a DOM element
-    const element = document.querySelector("#targetDiv") as HTMLElement;
-    const pz = panzoom(element);
-    // const panzoom = Panzoom(element);
-    // element.addEventListener("wheel", panzoom.zoomWithWheel);
+    if (hoveredPath === "") return;
+    const path = document.querySelector(
+      "#" + hoveredPath
+    ) as SVGGraphicsElement;
+    if (!path) return;
+    const svgContainer = document.querySelector(
+      "#svg-container"
+    ) as HTMLElement;
+    const mapOverlay = document.querySelector("#map-overlay");
+    const svgContainerRect = svgContainer?.getBoundingClientRect();
 
-    pz.on("pan", () => {
-      console.log("panning");
-      // Get the path element
-      const path = document.querySelector(".hovered-svg-1") as SVGPathElement;
-      // Step 1: Get the bounding box of the path
-      if (path) {
-        const bbox = path.getBBox();
-        const t = pz.getTransform();
-        // Step 2: Calculate the center in the SVG's coordinate system
-        const centerX = bbox.x + bbox.width / 2 + t.x / t.scale;
-        const centerY = bbox.y + bbox.height / 2 + t.y / t.scale;
-        console.log({ centerX, centerY });
-        // Step 3: Transform to screen coordinates
-        const svg = path.ownerSVGElement;
-        const matrix = path.getCTM();
-        if (svg) {
-          const point = svg.createSVGPoint();
-          point.x = centerX;
-          point.y = centerY;
-          const screenPoint = point.matrixTransform(matrix);
-          settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
-        }
+    // setting the same dimensions for the overlay as the svg container
+    (mapOverlay as HTMLElement).style.width = `${svgContainerRect?.width}px`;
+    (mapOverlay as HTMLElement).style.height = `${svgContainerRect?.height}px`;
+    // get center of the path
+    const pathRect = path.getBoundingClientRect();
+    console.log({ pathRect, svgContainerRect });
+    //
+    if (path && svgContainer) {
+      setdetailPos({
+        x: pathRect.x - svgContainerRect.x + pathRect.width / 2,
+        y: pathRect.y - svgContainerRect.y + pathRect.height / 5,
+      });
+    }
+  }, [position, scale]);
+
+  const scaleRef = useRef(0.9);
+  useEffect(() => {
+    scaleRef.current = scale;
+  }, [scale]);
+
+  useEffect(() => {
+    document.addEventListener("wheel", (e) => {
+      // pan and zoom both together
+      console.log(e.clientX, e.clientY);
+      const delta = e.deltaY;
+      if (delta < 0) {
+        // limit zoom in
+        if (scaleRef.current > 2) return;
+        setScale((prev) => (prev += prev / 100));
+      } else {
+        // limit zoom out
+        if (scaleRef.current < 0.9) return;
+        setScale((prev) => (prev -= prev / 100));
       }
     });
-    pz.on("zoom", () => {
-      console.log("zooming");
-      // Get the path element
-      const path = document.querySelector(".hovered-svg-1") as SVGPathElement;
-      // Step 1: Get the bounding box of the path
-      if (path) {
-        const bbox = path.getBBox();
-        const t = pz.getTransform();
-        // Step 2: Calculate the center in the SVG's coordinate system
-        const centerX = bbox.x + bbox.width / 2 + t.x / t.scale;
-        const centerY = bbox.y + bbox.height / 2 + t.y / t.scale;
-        console.log({ bbox, t, centerX, centerY });
-        // Step 3: Transform to screen coordinates
-        const svg = path.ownerSVGElement;
-        const matrix = path.getCTM();
-        if (svg) {
-          const point = svg.createSVGPoint();
-          point.x = centerX;
-          point.y = centerY;
-          const screenPoint = point.matrixTransform(matrix);
-          settoolTipPos({ x: screenPoint.x, y: screenPoint.y });
-        }
-      }
-    });
+    return () => {
+      document.removeEventListener("wheel", () => {});
+    };
   }, []);
 
+  const panAdjust = (e) => {
+    setScale(2);
+    const rect = document
+      .querySelector("#pan-container")
+      ?.getBoundingClientRect();
+    const svgContainer = document.querySelector(
+      "#svg-container"
+    ) as HTMLElement;
+    const svgContainerRect = svgContainer?.getBoundingClientRect();
+    const a = svgContainerRect.width * 2 - svgContainerRect.width * scale;
+    const b = svgContainerRect.height * 2 - svgContainerRect.height * scale;
+    console.log({ rect, svgContainerRect, a, b });
+    if (rect) {
+      const deltaX = e.clientX - rect.left;
+      const deltaY = e.clientY - rect.top;
+      const x = -(2 * deltaX - rect.width / 2);
+      const y = -(2 * deltaY - rect.height / 2);
+      setPosition({ x, y });
+    }
+  };
+
   return (
-    <div className="flex flex-col w-screen min-h-screen h-screen overflow-hidden bg-white relative justify-center items-center touch-none z-0">
-      {/* this will take care of pan and zoom */}
-      <div
-        ref={containerRef}
-        id="targetDiv"
-        className="map-panzoom touch-none bg-white w-fit h-fit cursor-grab z-0"
-      >
-        <Map
-          onClick={handleClick}
-          ref={mapRef}
-          style={{
-            width: "100%",
-            height: "auto",
-          }}
-        />
-      </div>
-      {/* give dynamic position to details */}
-      {/* <div
-        id="testChild"
-        className="map-overlay absolute w-fit h-fit touch-none z-0 pointer-events-none"
-      >
-        {hovered && (
-          <Details
-            styles={{
-              top: `${toolTipPos.y}px`,
-              left: `${toolTipPos.x}px`,
-              transform: "translate(-50%, -50%)",
-            }}
-          />
-        )}
-      </div> */}
+    <div className="w-screen h-screen overflow-hidden bg-white flex justify-center items-center relative">
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
         loc1={idMap[loc1]}
         loc2={idMap[loc2]}
       />
-      <div className="absolute right-8 bottom-8 w-[400px] h-auto">
-        <img src={logo} alt="logo" className="w-full object-contain" />
-      </div>
-
       <Download
         svgRef={mapRef.current as any}
         onOpen={() => setdownloadOpen(true)}
         open={downloadOpen}
         onClose={() => setdownloadOpen(false)}
       />
+      {/* this will take care of pan*/}
+      <div
+        id="pan-container"
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onMouseMove={handleMouseMove}
+        onDoubleClick={(e) => {
+          panAdjust(e);
+        }}
+        className={`w-[90%] h-[90%] !aspect-[1.68] bg-black cursor-grab relative z-0`}
+        style={{
+          transform: `translate(${position.x}px, ${position.y}px)`,
+        }}
+      >
+        {/* zoomable div */}
+        <div
+          id="zoom-container"
+          style={{
+            transform: `matrix(${scale}, 0,0,${scale}, 0, 0)`,
+            transformOrigin: "top left",
+          }}
+          className="w-full aspect-[1.68] bg-red-300"
+        >
+          {/* svg div with fixed initial height and width */}
+          <div
+            id="svg-container"
+            style={{
+              position: "absolute",
+              aspectRatio: "1.68/1 !important",
+            }}
+          >
+            <Map style={{ width: "100%", height: "100%" }} ref={mapRef} />
+          </div>
+        </div>
+        <div
+          id="map-overlay"
+          className="absolute top-0 left-0 map-overlay pointer-events-none"
+        >
+          <div
+            style={{
+              position: "absolute",
+              transform: `translate(${detailPos?.x}px, ${detailPos?.y}px)`,
+            }}
+          >
+            {hovered && <Details />}
+          </div>
+        </div>
+      </div>
+      <div className="absolute right-8 bottom-8 w-[200px] h-auto">
+        <img src={logo} alt="logo" className="w-full object-contain" />
+      </div>
     </div>
   );
 }
