@@ -322,17 +322,28 @@ function App() {
 
   useEffect(() => {
     document.addEventListener("wheel", (e) => {
-      // pan and zoom both together
-      console.log(e.clientX, e.clientY);
+      // TODO: adjust pan somehow to keep things somewhat in focus
       const delta = e.deltaY;
       if (delta < 0) {
         // limit zoom in
         if (scaleRef.current > 2) return;
-        setScale((prev) => (prev += prev / 100));
+        setScale((prev) => (prev += prev / 10));
+        // setPosition((prev) => {
+        //   return { x: prev.x - e.clientX / 100, y: prev.y - e.clientY / 100 };
+        // });
       } else {
         // limit zoom out
-        if (scaleRef.current < 0.9) return;
-        setScale((prev) => (prev -= prev / 100));
+        if (scaleRef.current <= 1) {
+          setPosition({ x: 0, y: 0 });
+          return;
+        }
+        setScale((prev) => (prev -= prev / 10));
+        // setPosition((prev) => {
+        //   return {
+        //     x: (prev.x /= 1.1),
+        //     y: (prev.y /= 1.1),
+        //   };
+        // });
       }
     });
     return () => {
@@ -408,6 +419,7 @@ function App() {
           className="absolute top-0 left-0 map-overlay pointer-events-none"
         >
           <div
+            id="map-overlay-content"
             style={{
               position: "absolute",
               transform: `translate(${detailPos?.x}px, ${detailPos?.y}px)`,
