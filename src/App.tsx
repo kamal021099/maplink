@@ -340,23 +340,17 @@ function App() {
     };
   }, []);
 
-  const panAdjust = (e) => {
+  const panAdjustOnDblClick = (e) => {
     setScale(2);
+    const scaleToAdjust = 2 / scale;
     const rect = document
       .querySelector("#pan-container")
       ?.getBoundingClientRect();
-    const svgContainer = document.querySelector(
-      "#svg-container"
-    ) as HTMLElement;
-    const svgContainerRect = svgContainer?.getBoundingClientRect();
-    const a = svgContainerRect.width * 2 - svgContainerRect.width * scale;
-    const b = svgContainerRect.height * 2 - svgContainerRect.height * scale;
-    console.log({ rect, svgContainerRect, a, b });
     if (rect) {
       const deltaX = e.clientX - rect.left;
       const deltaY = e.clientY - rect.top;
-      const x = -(2 * deltaX - rect.width / 2);
-      const y = -(2 * deltaY - rect.height / 2);
+      const x = -(scaleToAdjust * deltaX - rect.width / 2);
+      const y = -(scaleToAdjust * deltaY - rect.height / 2);
       setPosition({ x, y });
     }
   };
@@ -382,7 +376,7 @@ function App() {
         onMouseUp={handleMouseUp}
         onMouseMove={handleMouseMove}
         onDoubleClick={(e) => {
-          panAdjust(e);
+          panAdjustOnDblClick(e);
         }}
         className={`w-[90%] h-[90%] !aspect-[1.68] bg-black cursor-grab relative z-0`}
         style={{
