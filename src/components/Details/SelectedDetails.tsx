@@ -9,16 +9,20 @@ type Props = {
   hoveredPath?: string;
   position?: any;
   scale?: any;
+  setScale?: any;
   selectedPath?: any;
   setSelectedPath: any;
-  setLocation?: any;
+  setPosition?: any;
 };
 
 export function SelectedDetails({
   heading = "Test Detail",
   selectedPath,
   setSelectedPath,
-  setLocation,
+  position,
+  setPosition,
+  scale,
+  setScale,
 }: Props) {
   const [detailsPosition, setdetailsPosition] = useState({ top: 0, left: 0 });
 
@@ -29,14 +33,31 @@ export function SelectedDetails({
       const path = document.querySelector("#" + selectedPath);
       if (path) {
         const rect = path.getBoundingClientRect();
-        // const x = rect.x - mapRect.x + rect.width / 2;
-        // const y = rect.y - mapRect.y + rect.height / 2;
         const x = rect.x - mapRect.x + rect.width / 2;
         const y = rect.y - mapRect.y + rect.height / 2;
+        // console.log({ x, y });
         // calculate percentage position
         const top = (y / mapRect.height) * 100;
         const left = (x / mapRect.width) * 100;
         setdetailsPosition({ top, left });
+
+        // position for panning
+        const scaleToAdjust = 2 / scale;
+        // setPosition({ x: newX, y: newY });
+        // setPosition({ x, y });
+        // get the relative poisiotn with the pan container
+        const pan = document.querySelector("#pan-container");
+        if (pan) {
+          const panRect = pan.getBoundingClientRect();
+          const relX = rect.x - panRect.x;
+          const relY = rect.y - panRect.y;
+          const cRelX = relX + rect.width / 2;
+          const cRelY = relY + rect.height / 2;
+          const adjustedX = panRect.width / 2 - scaleToAdjust * cRelX;
+          const adjustedY = panRect.height / 2 - scaleToAdjust * cRelY;
+          setPosition({ x: adjustedX, y: adjustedY });
+          setScale(2);
+        }
       }
     }
   }, [selectedPath]);
@@ -59,21 +80,18 @@ export function SelectedDetails({
         position: "absolute",
         top: `calc(${detailsPosition.top}%)`,
         left: `calc(${detailsPosition.left}% )`,
-        // pointerEvents:
+        pointerEvents: "auto",
       }}
       className="!translate-x-[-50%] translate-y-[-122%] mb-[16px] rounded-2xl z-30"
       initial={{ opacity: 0, y: 0 }} // Initial state of the component (fade in)
       animate={{ opacity: 1, y: 0 }} // Final state (fully visible)
       transition={{ duration: 0.5 }} // Transition duration
     >
-      <div className="p-6 font-mono text-xl text-black font-bold shadow-xl bg-white rounded-md relative flex flex-col gap-2">
-        <div className="flex gap-2">
+      <div className="py-4 px-6 min-w-32 font-mono text-xl text-black font-bold shadow-xl bg-white rounded-md relative flex flex-col gap-2">
+        <div className="flex gap-2 justify-between">
           <div>{idMap[heading]}</div>
           {/* cross button */}
-          <button
-            onClick={handleCancel}
-            className="absolute right-2 top-2 cursor-pointer"
-          >
+          <button onClick={handleCancel} className="cursor-pointer">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-4 w-4"

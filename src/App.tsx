@@ -48,26 +48,6 @@ function App() {
       const newX = e.clientX - startPosition.current.x;
       const newY = e.clientY - startPosition.current.y;
       setPosition({ x: newX, y: newY });
-
-      const mapRect = document.querySelector("#vd").getBoundingClientRect();
-      console.log({
-        x: mapRect.x,
-        y: mapRect.y,
-        width: mapRect.width,
-        height: mapRect.height,
-      });
-      // const path = document.querySelector("#" + hoveredPath);
-      // if (path) {
-      //   const rect = path.getBoundingClientRect();
-      //   // const x = rect.x - mapRect.x + rect.width / 2;
-      //   // const y = rect.y - mapRect.y + rect.height / 2;
-      //   const x = rect.x - mapRect.x + rect.width / 2;
-      //   const y = rect.y - mapRect.y + rect.height / 2;
-
-      //   // calculate percentage position
-      //   const top = (y / mapRect.height) * 100;
-      //   const left = (x / mapRect.width) * 100;
-      // }
     }
   };
 
@@ -369,6 +349,8 @@ function App() {
   useEffect(() => {
     const newScale = window.innerWidth / 1680 / 1.4;
     setScale(newScale);
+    // random
+    setPosition({ x: 0, y: 23 });
   }, []);
 
   return (
@@ -438,6 +420,10 @@ function App() {
               heading={selectedPath}
               selectedPath={selectedPath}
               setSelectedPath={setselectedPath}
+              position={position}
+              setPosition={setPosition}
+              scale={scale}
+              setScale={setScale}
             />
           )}
 
