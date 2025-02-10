@@ -13,6 +13,7 @@ import Download from "./components/Drawer/Download";
 import Details from "./components/Details/Details";
 import { SelectedDetails } from "./components/Details/SelectedDetails";
 import { motion } from "motion/react";
+import ZoomButtons from "./components/ZoomButtons.tsx/ZoomButtons";
 
 const graph = makeGraph(vertices, edges);
 
@@ -310,6 +311,30 @@ function App() {
     else setloc2(loc);
   };
 
+  const handleTouchStart: TouchEventHandler<HTMLDivElement> = (e) => {
+    const touch = e.touches[0]; // Get the first touch point
+    (e.target as HTMLElement).style.cursor = "grabbing";
+    setisGrabbing(true);
+    startPosition.current = {
+      x: touch.clientX - position.x,
+      y: touch.clientY - position.y,
+    };
+  };
+
+  const handleTouchMove: TouchEventHandler<HTMLDivElement> = (e) => {
+    if (isGrabbing) {
+      const touch = e.touches[0]; // Get the first touch point
+      const newX = touch.clientX - startPosition.current.x;
+      const newY = touch.clientY - startPosition.current.y;
+      setPosition({ x: newX, y: newY });
+    }
+  };
+
+  const handleTouchEnd: TouchEventHandler<HTMLDivElement> = (e) => {
+    (e.target as HTMLElement).style.cursor = "grab";
+    setisGrabbing(false);
+  };
+
   return (
     <div className="w-screen h-screen overflow-hidden bg-white flex justify-center items-center relative p-24">
       <LocationInputs
@@ -324,12 +349,16 @@ function App() {
         open={downloadOpen}
         onClose={() => setdownloadOpen(false)}
       />
+      <ZoomButtons scale={scale} setScale={setScale} />
       {/* this will take care of pan*/}
       <div
         id="pan-container"
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         onMouseMove={handleMouseMove}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
         onDoubleClick={(e) => {
           panAdjustOnDblClick(e);
         }}
