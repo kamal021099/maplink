@@ -9,6 +9,7 @@ import { edges, vertices, vertexMap, idMap } from "./utils/data";
 import { makeGraph } from "./utils/graph";
 import Download from "./components/Drawer/Download";
 import Details from "./components/Details/Details";
+import { SelectedDetails } from "./components/Details/SelectedDetails";
 
 const graph = makeGraph(vertices, edges);
 
@@ -16,7 +17,7 @@ function App() {
   const startPosition = useRef({ x: 0, y: 0 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isGrabbing, setisGrabbing] = useState<boolean>();
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState(0.933);
   //
 
   const mapRef = useRef<SVGSVGElement | null>(null);
@@ -47,6 +48,26 @@ function App() {
       const newX = e.clientX - startPosition.current.x;
       const newY = e.clientY - startPosition.current.y;
       setPosition({ x: newX, y: newY });
+
+      const mapRect = document.querySelector("#vd").getBoundingClientRect();
+      console.log({
+        x: mapRect.x,
+        y: mapRect.y,
+        width: mapRect.width,
+        height: mapRect.height,
+      });
+      // const path = document.querySelector("#" + hoveredPath);
+      // if (path) {
+      //   const rect = path.getBoundingClientRect();
+      //   // const x = rect.x - mapRect.x + rect.width / 2;
+      //   // const y = rect.y - mapRect.y + rect.height / 2;
+      //   const x = rect.x - mapRect.x + rect.width / 2;
+      //   const y = rect.y - mapRect.y + rect.height / 2;
+
+      //   // calculate percentage position
+      //   const top = (y / mapRect.height) * 100;
+      //   const left = (x / mapRect.width) * 100;
+      // }
     }
   };
 
@@ -125,6 +146,7 @@ function App() {
     setHovered(false);
   };
 
+  const [selectedPath, setselectedPath] = useState();
   const loc1Ref = useRef("");
   const loc2Ref = useRef("");
   useEffect(() => {
@@ -133,6 +155,7 @@ function App() {
   }, [loc1, loc2]);
   const handleClick = (event: any) => {
     const id = event.target.id;
+    setselectedPath(id);
     if (loc1Ref.current === "") {
       setloc1(id);
       event.target.classList.add("selected");
@@ -288,68 +311,44 @@ function App() {
   }
 
   const [detailPos, setdetailPos] = useState();
+
   useEffect(() => {
-    if (hoveredPath === "") return;
-    const path = document.querySelector(
-      "#" + hoveredPath
-    ) as SVGGraphicsElement;
-    if (!path) return;
     const svgContainer = document.querySelector(
       "#svg-container"
     ) as HTMLElement;
     const mapOverlay = document.querySelector("#map-overlay");
     const svgContainerRect = svgContainer?.getBoundingClientRect();
-
     // setting the same dimensions for the overlay as the svg container
-    (mapOverlay as HTMLElement).style.width = `${svgContainerRect?.width}px`;
-    (mapOverlay as HTMLElement).style.height = `${svgContainerRect?.height}px`;
-    // get center of the path
-    const pathRect = path.getBoundingClientRect();
-    console.log({ pathRect, svgContainerRect });
-    //
-    if (path && svgContainer) {
-      setdetailPos({
-        x: pathRect.x - svgContainerRect.x + pathRect.width / 2,
-        y: pathRect.y - svgContainerRect.y + pathRect.height / 5,
-      });
-    }
-  }, [position, scale]);
-
-  const scaleRef = useRef(0.9);
-  useEffect(() => {
-    scaleRef.current = scale;
+    // (mapOverlay as HTMLElement).style.width = `${svgContainerRect?.width}px`;
+    // (mapOverlay as HTMLElement).style.height = `${svgContainerRect?.height}px`;
   }, [scale]);
 
-  useEffect(() => {
-    document.addEventListener("wheel", (e) => {
-      // TODO: adjust pan somehow to keep things somewhat in focus
-      const delta = e.deltaY;
-      if (delta < 0) {
-        // limit zoom in
-        if (scaleRef.current > 2) return;
-        setScale((prev) => (prev += prev / 10));
-        // setPosition((prev) => {
-        //   return { x: prev.x - e.clientX / 100, y: prev.y - e.clientY / 100 };
-        // });
-      } else {
-        // limit zoom out
-        if (scaleRef.current <= 1) {
-          setPosition({ x: 0, y: 0 });
-          return;
-        }
-        setScale((prev) => (prev -= prev / 10));
-        // setPosition((prev) => {
-        //   return {
-        //     x: (prev.x /= 1.1),
-        //     y: (prev.y /= 1.1),
-        //   };
-        // });
+  const handleZoom = (e) => {
+    // TODO: adjust pan somehow to keep things somewhat in focus
+    const delta = e.deltaY;
+    const speed = 0.01;
+    if (delta < 0) {
+      // limit zoom in
+      if (scale > 2) return;
+      setScale((prev) => (prev += speed));
+      // setPosition((prev) => {
+      //   return { x: prev.x - e.clientX / 100, y: prev.y - e.clientY / 100 };
+      // });
+    } else {
+      // limit zoom out
+      if (scale <= 1) {
+        setPosition({ x: 0, y: 0 });
+        return;
       }
-    });
-    return () => {
-      document.removeEventListener("wheel", () => {});
-    };
-  }, []);
+      setScale((prev) => (prev -= speed));
+      // setPosition((prev) => {
+      //   return {
+      //     x: (prev.x /= 1.1),
+      //     y: (prev.y /= 1.1),
+      //   };
+      // });
+    }
+  };
 
   const panAdjustOnDblClick = (e) => {
     setScale(2);
@@ -366,8 +365,14 @@ function App() {
     }
   };
 
+  // set initial scale
+  useEffect(() => {
+    const newScale = window.innerWidth / 1680 / 1.4;
+    setScale(newScale);
+  }, []);
+
   return (
-    <div className="w-screen h-screen overflow-hidden bg-white flex justify-center items-center relative">
+    <div className="w-screen h-screen overflow-hidden bg-white flex justify-center items-center relative p-24">
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
@@ -389,7 +394,7 @@ function App() {
         onDoubleClick={(e) => {
           panAdjustOnDblClick(e);
         }}
-        className={`w-[90%] h-[90%] !aspect-[1.68] bg-black cursor-grab relative z-0`}
+        className={`bg-white cursor-grab relative z-0 w-full h-full`}
         style={{
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
@@ -397,36 +402,54 @@ function App() {
         {/* zoomable div */}
         <div
           id="zoom-container"
+          onWheel={handleZoom}
           style={{
             transform: `matrix(${scale}, 0,0,${scale}, 0, 0)`,
             transformOrigin: "top left",
+            minWidth: "100%",
+            // aspectRatio: "1.68",
           }}
-          className="w-full aspect-[1.68] bg-red-300"
+          className="bg-white"
         >
           {/* svg div with fixed initial height and width */}
           <div
             id="svg-container"
             style={{
-              position: "absolute",
-              aspectRatio: "1.68/1 !important",
+              background: "red",
+              // position: "relative",s
+              width: 1680 + "px", // 1680 is the width of the map
+              height: 1000 + "px",
             }}
           >
-            <Map style={{ width: "100%", height: "100%" }} ref={mapRef} />
+            <Map ref={mapRef} />
           </div>
         </div>
+        {/* overlay */}
         <div
           id="map-overlay"
-          className="absolute top-0 left-0 map-overlay pointer-events-none"
+          style={{
+            width: scale * 1680 + "px",
+            height: scale * 1000 + "px",
+          }}
+          className="absolute top-0 left-0 right-0 bottom-0 map-overlay z-10 pointer-events-none"
         >
-          <div
-            id="map-overlay-content"
-            style={{
-              position: "absolute",
-              transform: `translate(${detailPos?.x}px, ${detailPos?.y}px)`,
-            }}
-          >
-            {hovered && <Details />}
-          </div>
+          {selectedPath && (
+            <SelectedDetails
+              heading={selectedPath}
+              selectedPath={selectedPath}
+              setSelectedPath={setselectedPath}
+            />
+          )}
+
+          {hovered && selectedPath !== hoveredPath && (
+            <Details
+              hoveredPath={hoveredPath}
+              heading={hoveredPath}
+              position={position}
+              scale={scale}
+              selectedPath={selectedPath}
+            />
+          )}
         </div>
       </div>
       <div className="absolute right-8 bottom-8 w-[200px] h-auto">
