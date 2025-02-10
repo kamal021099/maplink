@@ -336,7 +336,7 @@ function App() {
   };
 
   return (
-    <div className="w-screen h-screen overflow-hidden bg-white flex justify-center items-center relative p-24">
+    <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
