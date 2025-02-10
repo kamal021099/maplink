@@ -351,7 +351,7 @@ function App() {
       />
       <ZoomButtons scale={scale} setScale={setScale} />
       {/* this will take care of pan*/}
-      <div
+      <motion.div
         id="pan-container"
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
@@ -363,16 +363,21 @@ function App() {
           panAdjustOnDblClick(e);
         }}
         className={`bg-white cursor-grab relative z-0 w-full h-full`}
-        style={{
+        animate={{
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
+        // style={{
+        //   transform: `translate(${position.x}px, ${position.y}px)`,
+        // }}
       >
         {/* zoomable div */}
-        <div
+        <motion.div
           id="zoom-container"
           onWheel={handleZoom}
-          style={{
+          animate={{
             transform: `matrix(${scale}, 0,0,${scale}, 0, 0)`,
+          }}
+          style={{
             transformOrigin: "top left",
             minWidth: "100%",
             // aspectRatio: "1.68",
@@ -390,7 +395,7 @@ function App() {
             {/* @ts-nocheck */}
             <Map ref={mapRef} />
           </div>
-        </div>
+        </motion.div>
         {/* overlay */}
         <motion.div
           id="map-overlay"
@@ -427,7 +432,7 @@ function App() {
             />
           )}
         </motion.div>
-      </div>
+      </motion.div>
       <div className="absolute right-8 bottom-8 w-[200px] h-auto">
         <img src={logo} alt="logo" className="w-full object-contain" />
       </div>
