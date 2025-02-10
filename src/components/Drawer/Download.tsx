@@ -77,7 +77,7 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
         </button>
       </div>
       <Drawer title="Download your map" onClose={onClose} open={open}>
-        <div className="flex flex-col justify-center items-center  w-full h-full">
+        <div className="flex flex-col justify-center items-center w-full h-full">
           {isPending && <Spin />}
           {!isPending && (
             <>

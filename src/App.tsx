@@ -12,6 +12,7 @@ import { makeGraph } from "./utils/graph";
 import Download from "./components/Drawer/Download";
 import Details from "./components/Details/Details";
 import { SelectedDetails } from "./components/Details/SelectedDetails";
+import { motion } from "motion/react";
 
 const graph = makeGraph(vertices, edges);
 
@@ -362,13 +363,17 @@ function App() {
           </div>
         </div>
         {/* overlay */}
-        <div
+        <motion.div
           id="map-overlay"
-          style={{
-            width: scale * 1680 + "px",
-            height: scale * 1000 + "px",
-          }}
           className="absolute top-0 left-0 right-0 bottom-0 map-overlay z-10 pointer-events-none"
+          animate={{
+            width: scale * 1680,
+            height: scale * 1000,
+          }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          style={{
+            position: "absolute",
+          }}
         >
           {selectedPath && (
             <SelectedDetails
@@ -392,7 +397,7 @@ function App() {
               selectedPath={selectedPath}
             />
           )}
-        </div>
+        </motion.div>
       </div>
       <div className="absolute right-8 bottom-8 w-[200px] h-auto">
         <img src={logo} alt="logo" className="w-full object-contain" />
