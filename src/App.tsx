@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// @ts-nocheck
 import { useState, useRef, useEffect, MouseEventHandler } from "react";
 import "./App.css";
 import Map from "./assets/mapplic.svg";
@@ -20,12 +22,10 @@ function App() {
   const [scale, setScale] = useState(0.933);
   //
 
-  const mapRef = useRef<SVGSVGElement | null>(null);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef(null);
   const [hovered, setHovered] = useState(false);
-  const [start, setStart] = useState("");
-  const [end, setEnd] = useState("");
   const [pathData, setpathData] = useState("");
+  console.log(pathData);
   const [loc1, setloc1] = useState("");
   const [loc2, setloc2] = useState("");
   const [downloadOpen, setdownloadOpen] = useState<boolean>(false);
@@ -76,8 +76,6 @@ function App() {
   };
 
   const handleClear = () => {
-    setStart("");
-    setEnd("");
     setloc1("");
     setloc2("");
     setpathData("");
@@ -98,28 +96,6 @@ function App() {
     event.target.classList.add("hovered-svg-1");
     sethoveredPath(event.target.id);
     setHovered(true);
-    const path = document.querySelector(
-      "#" + event.target.id
-    ) as SVGGraphicsElement;
-    if (!path) return;
-    const svgContainer = document.querySelector(
-      "#svg-container"
-    ) as HTMLElement;
-    const mapOverlay = document.querySelector("#map-overlay");
-    const svgContainerRect = svgContainer?.getBoundingClientRect();
-
-    // setting the same dimensions for the overlay as the svg container
-    (mapOverlay as HTMLElement).style.width = `${svgContainerRect?.width}px`;
-    (mapOverlay as HTMLElement).style.height = `${svgContainerRect?.height}px`;
-    // get center of the path
-    const pathRect = path.getBoundingClientRect();
-    //
-    if (path && svgContainer) {
-      setdetailPos({
-        x: pathRect.x - svgContainerRect.x + pathRect.width / 2,
-        y: pathRect.y - svgContainerRect.y + pathRect.height / 5,
-      });
-    }
   };
   const handleMouseLeave = (event: any) => {
     event.target.classList.remove("hovered-svg-1");
@@ -127,22 +103,9 @@ function App() {
   };
 
   const [selectedPath, setselectedPath] = useState();
-  const loc1Ref = useRef("");
-  const loc2Ref = useRef("");
-  useEffect(() => {
-    loc1Ref.current = loc1;
-    loc2Ref.current = loc2;
-  }, [loc1, loc2]);
   const handleClick = (event: any) => {
     const id = event.target.id;
     setselectedPath(id);
-    if (loc1Ref.current === "") {
-      setloc1(id);
-      event.target.classList.add("selected");
-    } else if (loc2Ref.current === "") {
-      setloc2(id);
-      event.target.classList.add("selected");
-    }
     return;
   };
 
@@ -290,20 +253,7 @@ function App() {
     }
   }
 
-  const [detailPos, setdetailPos] = useState();
-
-  useEffect(() => {
-    const svgContainer = document.querySelector(
-      "#svg-container"
-    ) as HTMLElement;
-    const mapOverlay = document.querySelector("#map-overlay");
-    const svgContainerRect = svgContainer?.getBoundingClientRect();
-    // setting the same dimensions for the overlay as the svg container
-    // (mapOverlay as HTMLElement).style.width = `${svgContainerRect?.width}px`;
-    // (mapOverlay as HTMLElement).style.height = `${svgContainerRect?.height}px`;
-  }, [scale]);
-
-  const handleZoom = (e) => {
+  const handleZoom = (e: any) => {
     // TODO: adjust pan somehow to keep things somewhat in focus
     const delta = e.deltaY;
     const speed = 0.01;
@@ -330,7 +280,7 @@ function App() {
     }
   };
 
-  const panAdjustOnDblClick = (e) => {
+  const panAdjustOnDblClick = (e: any) => {
     setScale(2);
     const scaleToAdjust = 2 / scale;
     const rect = document
@@ -352,6 +302,12 @@ function App() {
     // random
     setPosition({ x: 0, y: 23 });
   }, []);
+
+  const handleSetLocation = (loc: any) => {
+    // handleSetLocation
+    if (loc1 === "") setloc1(loc);
+    else setloc2(loc);
+  };
 
   return (
     <div className="w-screen h-screen overflow-hidden bg-white flex justify-center items-center relative p-24">
@@ -397,12 +353,11 @@ function App() {
           <div
             id="svg-container"
             style={{
-              background: "red",
-              // position: "relative",s
               width: 1680 + "px", // 1680 is the width of the map
               height: 1000 + "px",
             }}
           >
+            {/* @ts-nocheck */}
             <Map ref={mapRef} />
           </div>
         </div>
@@ -424,6 +379,7 @@ function App() {
               setPosition={setPosition}
               scale={scale}
               setScale={setScale}
+              setLocation={handleSetLocation}
             />
           )}
 

@@ -13,16 +13,17 @@ type Props = {
   selectedPath?: any;
   setSelectedPath: any;
   setPosition?: any;
+  setLocation?: any;
 };
 
 export function SelectedDetails({
   heading = "Test Detail",
   selectedPath,
   setSelectedPath,
-  position,
   setPosition,
   scale,
   setScale,
+  setLocation,
 }: Props) {
   const [detailsPosition, setdetailsPosition] = useState({ top: 0, left: 0 });
 
@@ -43,8 +44,6 @@ export function SelectedDetails({
 
         // position for panning
         const scaleToAdjust = 2 / scale;
-        // setPosition({ x: newX, y: newY });
-        // setPosition({ x, y });
         // get the relative poisiotn with the pan container
         const pan = document.querySelector("#pan-container");
         if (pan) {
@@ -68,7 +67,7 @@ export function SelectedDetails({
 
   const handleSetLocation = () => {
     // setLocation(selectedPath);
-    handleCancel();
+    setLocation(selectedPath);
   };
 
   // TODO: so basically the height was getting update late for the overlay div for some reason

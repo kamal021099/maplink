@@ -62,14 +62,18 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
 
   return (
     <div>
-      <div className="p-4 bg-slate-300 rounded-lg absolute top-8 right-20 z-10">
+      <div className="p-2 bg-slate-300 rounded-lg absolute top-8 right-12 z-10">
         <button
           onClick={() => {
             onOpen();
             handleDownload();
           }}
         >
-          Dowload
+          <img
+            src="/src/assets/download.svg"
+            alt="download"
+            className="inline-block w-[40px] aspect-square"
+          />
         </button>
       </div>
       <Drawer title="Download your map" onClose={onClose} open={open}>
