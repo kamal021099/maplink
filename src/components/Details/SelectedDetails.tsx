@@ -36,7 +36,6 @@ export function SelectedDetails({
         const rect = path.getBoundingClientRect();
         const x = rect.x - mapRect.x + rect.width / 2;
         const y = rect.y - mapRect.y + rect.height / 2;
-        // console.log({ x, y });
         // calculate percentage position
         const top = (y / mapRect.height) * 100;
         const left = (x / mapRect.width) * 100;

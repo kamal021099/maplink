@@ -28,7 +28,6 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
 
   async function captureSnapshot() {
     const svg = svgRef;
-    console.log(svg);
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (svg) {
@@ -51,7 +50,6 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
           formData.append("upload_preset", "testing");
           formData.append("cloud_name", "kamal021099");
           formData.append("folder", "Cloudinary-React");
-          console.log(formData);
           upload(formData);
         };
 

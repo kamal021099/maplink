@@ -74,6 +74,24 @@ function App() {
 
       setpathData(data);
       createSvgMap(data, [[vertices[dest].x, vertices[dest].y]]);
+      // focus here as well
+      const directions = document.querySelector("#directions");
+      const rect = directions.getBoundingClientRect();
+      // position for panning
+      const scaleToAdjust = 2 / scale;
+      // get the relative poisiotn with the pan container
+      const pan = document.querySelector("#pan-container");
+      if (pan) {
+        const panRect = pan.getBoundingClientRect();
+        const relX = rect.x - panRect.x;
+        const relY = rect.y - panRect.y;
+        const cRelX = relX + rect.width / 2;
+        const cRelY = relY + rect.height / 2;
+        const adjustedX = panRect.width / 2 - scaleToAdjust * cRelX;
+        const adjustedY = panRect.height / 2 - scaleToAdjust * cRelY;
+        setPosition({ x: adjustedX, y: adjustedY });
+        setScale(2);
+      }
     }
   };
 
@@ -137,6 +155,8 @@ function App() {
 
   function createSvgMap(pathData: any, circleCoordinates: any) {
     // Create SVG element
+    const prevDirections = document.querySelector("#directions");
+    if (prevDirections) prevDirections.remove();
     const svgNamespace = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(svgNamespace, "svg");
     svg.setAttribute("viewBox", "0 0 1680 1000");
@@ -366,6 +386,7 @@ function App() {
         animate={{
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
+        transition={{ duration: 0.5, ease: "easeInOut" }}
         // style={{
         //   transform: `translate(${position.x}px, ${position.y}px)`,
         // }}
@@ -377,6 +398,7 @@ function App() {
           animate={{
             transform: `matrix(${scale}, 0,0,${scale}, 0, 0)`,
           }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
           style={{
             transformOrigin: "top left",
             minWidth: "100%",
