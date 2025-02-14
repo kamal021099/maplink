@@ -322,6 +322,14 @@ function App() {
     const newScale = window.innerWidth / 1680;
     setScale(newScale);
   }, []);
+  useEffect(() => {
+    Object.keys(idMap).map((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.fill = "#fef9e0";
+      }
+    });
+  }, []);
 
   const handleSetLocation = (loc: any) => {
     // handleSetLocation
