@@ -319,10 +319,8 @@ function App() {
 
   // set initial scale
   useEffect(() => {
-    const newScale = window.innerWidth / 1680 / 1.4;
+    const newScale = window.innerWidth / 1680;
     setScale(newScale);
-    // random
-    setPosition({ x: 0, y: 23 });
   }, []);
 
   const handleSetLocation = (loc: any) => {
