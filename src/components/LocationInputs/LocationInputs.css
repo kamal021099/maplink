@@ -5,5 +5,10 @@
 @layer components {
   .input-loc {
     @apply bg-gray-100 rounded-md p-2;
+    caret-color: transparent;
+    cursor: auto;
+  }
+  .input-loc:focus {
+    @apply outline-none;
   }
 }

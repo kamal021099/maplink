@@ -13,8 +13,38 @@ export default function LocationInputs({
   handleSubmit,
   handleClear,
 }: Props) {
+  // calcluate scale level as per screen size
+  const scaleLevel = () => {
+    const width =
+      window.innerWidth ||
+      document.documentElement.clientWidth ||
+      document.body.clientWidth;
+    if (width <= 768) {
+      return 0.6;
+    }
+    if (width <= 1024) {
+      return 0.8;
+    }
+    if (width <= 1366) {
+      return 1;
+    }
+    if (width <= 1440) {
+      return 1;
+    }
+    if (width <= 1920) {
+      return 1.2;
+    }
+    return 2;
+  };
+
   return (
-    <div className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8 z-10">
+    <div
+      className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8 z-10"
+      style={{
+        transformOrigin: "top left",
+        transform: `scale(${scaleLevel()})`,
+      }}
+    >
       <p className="font-bold">Directions</p>
       <div className="flex flex-col gap-3">
         <input
@@ -22,12 +52,14 @@ export default function LocationInputs({
           type="text"
           value={loc1}
           placeholder="Select from"
+          readOnly
         />
         <input
           className="input-loc"
           type="text"
           value={loc2}
           placeholder="Select to"
+          readOnly
         />
         <div className="flex gap-2">
           <button
