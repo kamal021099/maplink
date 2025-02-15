@@ -14,6 +14,7 @@ import Details from "./components/Details/Details";
 import { SelectedDetails } from "./components/Details/SelectedDetails";
 import { motion } from "motion/react";
 import ZoomButtons from "./components/ZoomButtons.tsx/ZoomButtons";
+import Ads from "./components/Ads/Ads";
 
 const graph = makeGraph(vertices, edges);
 
@@ -22,6 +23,8 @@ function App() {
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isGrabbing, setisGrabbing] = useState<boolean>();
   const [scale, setScale] = useState(0.933);
+  // this should be different as for different screen size(as the dimenstion is static and responsiveness is being taken care by the scale)
+  const maxZoom = useRef(1.5);
   //
 
   const mapRef = useRef(null);
@@ -78,7 +81,7 @@ function App() {
       const directions = document.querySelector("#directions");
       const rect = directions.getBoundingClientRect();
       // position for panning
-      const scaleToAdjust = 2 / scale;
+      const scaleToAdjust = maxZoom.current / scale;
       // get the relative poisiotn with the pan container
       const pan = document.querySelector("#pan-container");
       if (pan) {
@@ -90,7 +93,7 @@ function App() {
         const adjustedX = panRect.width / 2 - scaleToAdjust * cRelX;
         const adjustedY = panRect.height / 2 - scaleToAdjust * cRelY;
         setPosition({ x: adjustedX, y: adjustedY });
-        setScale(2);
+        setScale(maxZoom.current);
       }
     }
   };
@@ -303,8 +306,8 @@ function App() {
   };
 
   const panAdjustOnDblClick = (e: any) => {
-    setScale(2);
-    const scaleToAdjust = 2 / scale;
+    setScale(maxZoom.current);
+    const scaleToAdjust = maxZoom.current / scale;
     const rect = document
       .querySelector("#pan-container")
       ?.getBoundingClientRect();
@@ -349,6 +352,7 @@ function App() {
 
   const handleTouchMove: TouchEventHandler<HTMLDivElement> = (e) => {
     if (isGrabbing) {
+      if (e.touches.length > 1) return;
       const touch = e.touches[0]; // Get the first touch point
       const newX = touch.clientX - startPosition.current.x;
       const newY = touch.clientY - startPosition.current.y;
@@ -363,6 +367,7 @@ function App() {
 
   return (
     <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
+      {/* <Ads /> */}
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
@@ -447,6 +452,7 @@ function App() {
               scale={scale}
               setScale={setScale}
               setLocation={handleSetLocation}
+              maxZoom={maxZoom.current}
             />
           )}
 
@@ -461,7 +467,7 @@ function App() {
           )}
         </motion.div>
       </motion.div>
-      <div className="absolute right-8 bottom-8 w-[200px] h-auto">
+      <div className="absolute right-8 bottom-8 w-[200px] h-auto z-50">
         <img src={logo} alt="logo" className="w-full object-contain" />
       </div>
     </div>

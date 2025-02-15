@@ -14,6 +14,7 @@ type Props = {
   setSelectedPath: any;
   setPosition?: any;
   setLocation?: any;
+  maxZoom?: any;
 };
 
 export function SelectedDetails({
@@ -24,6 +25,7 @@ export function SelectedDetails({
   scale,
   setScale,
   setLocation,
+  maxZoom,
 }: Props) {
   const [detailsPosition, setdetailsPosition] = useState({ top: 0, left: 0 });
 
@@ -42,7 +44,7 @@ export function SelectedDetails({
         setdetailsPosition({ top, left });
 
         // position for panning
-        const scaleToAdjust = 2 / scale;
+        const scaleToAdjust = maxZoom / scale;
         // get the relative poisiotn with the pan container
         const pan = document.querySelector("#pan-container");
         if (pan) {
@@ -54,7 +56,7 @@ export function SelectedDetails({
           const adjustedX = panRect.width / 2 - scaleToAdjust * cRelX;
           const adjustedY = panRect.height / 2 - scaleToAdjust * cRelY;
           setPosition({ x: adjustedX, y: adjustedY });
-          setScale(2);
+          setScale(maxZoom);
         }
       }
     }
