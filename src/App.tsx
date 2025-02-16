@@ -30,7 +30,7 @@ function App() {
   const mapRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [pathData, setpathData] = useState("");
-  console.log(pathData);
+  // console.log(pathData);
   const [loc1, setloc1] = useState("");
   const [loc2, setloc2] = useState("");
   const [downloadOpen, setdownloadOpen] = useState<boolean>(false);
@@ -315,10 +315,12 @@ function App() {
     }
   };
 
+  const initialScale = useRef(null);
   // set initial scale
   useEffect(() => {
     const newScale = window.innerWidth / 1680;
     setScale(newScale);
+    initialScale.current = newScale;
   }, []);
   useEffect(() => {
     Object.keys(idMap).map((id) => {
@@ -335,7 +337,7 @@ function App() {
     else setloc2(loc);
   };
   // TODO: try using ref for position, becuase it might be cause rendering issues
-  const startDistance = useRef(0);
+  const [startDistance, setstartDistance] = useState(0);
   const handleTouchStart: TouchEventHandler<HTMLDivElement> = (e) => {
     if (e.touches.length === 1) {
       const touch = e.touches[0]; // Get the first touch point
@@ -347,39 +349,36 @@ function App() {
       };
     }
     if (e.touches.length === 2) {
-      startDistance.current = getDistance(e.touches);
+      setstartDistance(getDistance(e.touches));
+      console.log(getDistance(e.touches));
     }
   };
 
+  // TODO: need to set the zoom such that the relative position of the fingers to the element is preserved
   const handleTouchMove: TouchEventHandler<HTMLDivElement> = (e) => {
     if (e.touches.length === 1) {
+      console.log("single touch");
       const touch = e.touches[0]; // Get the first touch point
       const newX = touch.clientX - startPosition.current.x;
       const newY = touch.clientY - startPosition.current.y;
       setPosition({ x: newX, y: newY });
     }
     if (e.touches.length === 2) {
+      console.log("double touch");
       const newDistance = getDistance(e.touches);
-      console.log({ newDistance });
-      const scaleChange = newDistance / startDistance.current;
-      console.log({ scaleChange });
-
+      const scaleChange = newDistance / startDistance;
       let newScale = scale;
-      console.log({ newScale });
-
       newScale *= scaleChange; // Update the scale
-      console.log({ newScale });
-
       newScale = Math.max(1, Math.min(newScale, maxZoom.current)); // Limit zoom between 1x and 3x
       setScale(newScale);
-      startDistance.current = newDistance; // Update start distance for smooth scaling
+      setstartDistance(newDistance); // Update start distance for smooth scaling
     }
   };
 
   const handleTouchEnd: TouchEventHandler<HTMLDivElement> = (e) => {
     (e.target as HTMLElement).style.cursor = "grab";
     setisGrabbing(false);
-    startDistance.current = 0;
+    setstartDistance(0);
   };
   //
   function getDistance(touches) {
@@ -403,7 +402,12 @@ function App() {
         open={downloadOpen}
         onClose={() => setdownloadOpen(false)}
       />
-      <ZoomButtons scale={scale} setScale={setScale} />
+      <ZoomButtons
+        scale={scale}
+        setScale={setScale}
+        setPosition={setPosition}
+        initialScale={initialScale.current}
+      />
       {/* this will take care of pan*/}
       <motion.div
         id="pan-container"
@@ -417,6 +421,7 @@ function App() {
           panAdjustOnDblClick(e);
         }}
         className={`bg-white cursor-grab relative z-0 w-full h-full touch-none`}
+        initial={false}
         animate={{
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
@@ -434,6 +439,7 @@ function App() {
             transform: `matrix(${scale}, 0,0,${scale}, 0, 0)`,
           }}
           transition={{ duration: 0.5, ease: "easeOut" }}
+          initial={false}
           style={{
             transformOrigin: "top left",
             minWidth: "100%",
@@ -461,6 +467,7 @@ function App() {
             width: scale * 1680,
             height: scale * 1000,
           }}
+          initial={false}
           transition={{ duration: 0.5, ease: "easeOut" }}
           style={{
             position: "absolute",
