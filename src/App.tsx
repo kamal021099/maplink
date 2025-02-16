@@ -287,7 +287,7 @@ function App() {
   const handleZoom = (e: any) => {
     // TODO: adjust pan somehow to keep things somewhat in focus
     const delta = e.deltaY;
-    const speed = 0.1;
+    const speed = 0.05;
     if (delta < 0) {
       // limit zoom in
       if (scale > maxZoom.current) return;
@@ -296,6 +296,7 @@ function App() {
       //   return { x: prev.x - e.clientX / 100, y: prev.y - e.clientY / 100 };
       // });
     } else {
+      if (scale <= initialScale.current) return;
       setScale((prev) => (prev -= speed));
       // setPosition((prev) => {
       //   return {
@@ -395,7 +396,7 @@ function App() {
 
   return (
     <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
-      {/* <Ads /> */}
+      <Ads />
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
@@ -426,7 +427,7 @@ function App() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onDoubleClick={(e) => {
-          panAdjustOnDblClick(e);
+          // panAdjustOnDblClick(e);
         }}
         className={`bg-white cursor-grab relative z-0 w-full h-full touch-none`}
         initial={false}
