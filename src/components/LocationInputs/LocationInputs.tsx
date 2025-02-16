@@ -37,7 +37,7 @@ export default function LocationInputs({
 
   return (
     <div
-      className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8 z-10"
+      className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8 z-10 select-none"
       style={{
         transformOrigin: "top left",
         transform: `scale(${scaleLevel()})`,
