@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import Categories from "../Categories/Categories";
 import "./LocationInputs.css";
 
 type Props = {
@@ -5,6 +7,7 @@ type Props = {
   loc2?: string;
   handleSubmit?: () => void;
   handleClear?: () => void;
+  setSelectedPath?: any;
 };
 
 export default function LocationInputs({
@@ -12,6 +15,7 @@ export default function LocationInputs({
   loc2 = "",
   handleSubmit,
   handleClear,
+  setSelectedPath,
 }: Props) {
   // calcluate scale level as per screen size
   const scaleLevel = () => {
@@ -85,6 +89,8 @@ export default function LocationInputs({
           </button>
         </div>
       </div>
+
+      <Categories setSelectedPath={setSelectedPath} />
     </div>
   );
 }

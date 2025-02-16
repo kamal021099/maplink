@@ -68,7 +68,7 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
           }}
         >
           <img
-            src="/src/assets/download.svg"
+            src="/assets/download.svg"
             alt="download"
             className="inline-block w-[40px] aspect-square"
           />

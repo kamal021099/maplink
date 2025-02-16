@@ -85,3 +85,50 @@ export const locations: {
   V20: "Lefties",
   V21: "C C C",
 };
+
+export const categorizedBrands = {
+  all: {
+    label: "All Brands",
+    brands: [
+      { code: "g050", name: "Carrefour" },
+      { code: "g450", name: "Zara" },
+      { code: "g310", name: "NewYorker" },
+      { code: "g365", name: "LC" },
+      { code: "g370", name: "Dr. Max" },
+      { code: "vd", name: "Dedeman" },
+      { code: "g130", name: "Sinsay" },
+      { code: "g172", name: "House" },
+      { code: "g225", name: "Pull & Bear" },
+      { code: "g230", name: "Bershka" },
+      { code: "g010", name: "Reserved" },
+      { code: "g020", name: "Lefties" },
+      { code: "g040", name: "C C C" },
+    ],
+  },
+  fashionApparel: {
+    label: "Fashion & Apparel",
+    brands: [
+      { code: "g450", name: "Zara" },
+      { code: "g310", name: "NewYorker" },
+      { code: "g130", name: "Sinsay" },
+      { code: "g172", name: "House" },
+      { code: "g225", name: "Pull & Bear" },
+      { code: "g230", name: "Bershka" },
+      { code: "g010", name: "Reserved" },
+      { code: "g020", name: "Lefties" },
+    ],
+  },
+  homeLifestyle: {
+    label: "Home & Lifestyle",
+    brands: [
+      { code: "g050", name: "Carrefour" },
+      { code: "g365", name: "LC" },
+      { code: "vd", name: "Dedeman" },
+      { code: "g040", name: "C C C" },
+    ],
+  },
+  pharmacyHealth: {
+    label: "Pharmacy & Health",
+    brands: [{ code: "g370", name: "Dr. Max" }],
+  },
+};

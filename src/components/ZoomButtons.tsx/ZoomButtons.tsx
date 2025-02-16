@@ -23,7 +23,7 @@ export default function ZoomButtons({
           }}
         >
           <img
-            src="/src/assets/plus.svg"
+            src="/assets/plus.svg"
             alt="zIn"
             className="inline-block w-[40px] aspect-square"
           />
@@ -37,7 +37,7 @@ export default function ZoomButtons({
           }}
         >
           <img
-            src="/src/assets/minus.svg"
+            src="/assets/minus.svg"
             alt="zOut"
             className="inline-block w-[40px] aspect-square"
           />
@@ -48,11 +48,11 @@ export default function ZoomButtons({
           onClick={() => {
             if (scale <= 0.533) return;
             setScale(initialScale);
-            setPosition({ x: 0, y: 0 });
+            setPosition({ x: 0, y: -150 });
           }}
         >
           <img
-            src="/src/assets/reset.svg"
+            src="/assets/reset.svg"
             alt="reset"
             className="inline-block w-[40px] aspect-square"
           />

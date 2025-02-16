@@ -15,12 +15,13 @@ import { SelectedDetails } from "./components/Details/SelectedDetails";
 import { motion } from "motion/react";
 import ZoomButtons from "./components/ZoomButtons.tsx/ZoomButtons";
 import Ads from "./components/Ads/Ads";
+import Categories from "./components/Categories/Categories";
 
 const graph = makeGraph(vertices, edges);
 
 function App() {
   const startPosition = useRef({ x: 0, y: 0 });
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState({ x: 0, y: -150 });
   const [isGrabbing, setisGrabbing] = useState<boolean>();
   const [scale, setScale] = useState(0.933);
   // this should be different as for different screen size(as the dimenstion is static and responsiveness is being taken care by the scale)
@@ -34,6 +35,7 @@ function App() {
   const [loc1, setloc1] = useState("");
   const [loc2, setloc2] = useState("");
   const [downloadOpen, setdownloadOpen] = useState<boolean>(false);
+  const [categoryOpen, setcategoryOpen] = useState<boolean>(false);
   const [hoveredPath, sethoveredPath] = useState("");
 
   const handleMouseUp: MouseEventHandler<HTMLDivElement> = (e) => {
@@ -94,6 +96,7 @@ function App() {
         const adjustedY = panRect.height / 2 - scaleToAdjust * cRelY;
         setPosition({ x: adjustedX, y: adjustedY });
         setScale(maxZoom.current);
+        setselectedPath("");
       }
     }
   };
@@ -102,6 +105,9 @@ function App() {
     setloc1("");
     setloc2("");
     setpathData("");
+    setScale(initialScale.current);
+    setPosition({ x: 0, y: -150 });
+    setselectedPath("");
     // remove svg from dom with id
     const ele = document.getElementById(loc1);
     const ele2 = document.getElementById(loc2);
@@ -395,7 +401,9 @@ function App() {
         handleClear={handleClear}
         loc1={idMap[loc1]}
         loc2={idMap[loc2]}
+        setSelectedPath={setselectedPath}
       />
+
       <Download
         svgRef={mapRef.current as any}
         onOpen={() => setdownloadOpen(true)}
@@ -426,7 +434,7 @@ function App() {
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
         // can have conditional animations?
-        transition={{ duration: 0.1, ease: "linear" }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
         // style={{
         //   transform: `translate(${position.x}px, ${position.y}px)`,
         // }}
