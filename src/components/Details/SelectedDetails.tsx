@@ -69,6 +69,7 @@ export function SelectedDetails({
   const handleSetLocation = () => {
     // setLocation(selectedPath);
     setLocation(selectedPath);
+    setSelectedPath("");
   };
 
   // TODO: so basically the height was getting update late for the overlay div for some reason
