@@ -26,19 +26,13 @@ export default function LocationInputs({
     if (width <= 768) {
       return 0.6;
     }
-    if (width <= 1024) {
+    if (width <= 1440) {
       return 0.8;
     }
-    if (width <= 1366) {
-      return 1;
-    }
-    if (width <= 1440) {
-      return 1;
-    }
     if (width <= 1920) {
-      return 1.2;
+      return 1;
     }
-    return 2;
+    return 1.5;
   };
 
   return (
