@@ -281,20 +281,15 @@ function App() {
   const handleZoom = (e: any) => {
     // TODO: adjust pan somehow to keep things somewhat in focus
     const delta = e.deltaY;
-    const speed = 0.01;
+    const speed = 0.1;
     if (delta < 0) {
       // limit zoom in
-      if (scale > 2) return;
+      if (scale > maxZoom.current) return;
       setScale((prev) => (prev += speed));
       // setPosition((prev) => {
       //   return { x: prev.x - e.clientX / 100, y: prev.y - e.clientY / 100 };
       // });
     } else {
-      // limit zoom out
-      if (scale <= 1) {
-        setPosition({ x: 0, y: 0 });
-        return;
-      }
       setScale((prev) => (prev -= speed));
       // setPosition((prev) => {
       //   return {
@@ -339,31 +334,59 @@ function App() {
     if (loc1 === "") setloc1(loc);
     else setloc2(loc);
   };
-
+  // TODO: try using ref for position, becuase it might be cause rendering issues
+  const startDistance = useRef(0);
   const handleTouchStart: TouchEventHandler<HTMLDivElement> = (e) => {
-    const touch = e.touches[0]; // Get the first touch point
-    (e.target as HTMLElement).style.cursor = "grabbing";
-    setisGrabbing(true);
-    startPosition.current = {
-      x: touch.clientX - position.x,
-      y: touch.clientY - position.y,
-    };
+    if (e.touches.length === 1) {
+      const touch = e.touches[0]; // Get the first touch point
+      (e.target as HTMLElement).style.cursor = "grabbing";
+      setisGrabbing(true);
+      startPosition.current = {
+        x: touch.clientX - position.x,
+        y: touch.clientY - position.y,
+      };
+    }
+    if (e.touches.length === 2) {
+      startDistance.current = getDistance(e.touches);
+    }
   };
 
   const handleTouchMove: TouchEventHandler<HTMLDivElement> = (e) => {
-    if (isGrabbing) {
-      if (e.touches.length > 1) return;
+    if (e.touches.length === 1) {
       const touch = e.touches[0]; // Get the first touch point
       const newX = touch.clientX - startPosition.current.x;
       const newY = touch.clientY - startPosition.current.y;
       setPosition({ x: newX, y: newY });
+    }
+    if (e.touches.length === 2) {
+      const newDistance = getDistance(e.touches);
+      console.log({ newDistance });
+      const scaleChange = newDistance / startDistance.current;
+      console.log({ scaleChange });
+
+      let newScale = scale;
+      console.log({ newScale });
+
+      newScale *= scaleChange; // Update the scale
+      console.log({ newScale });
+
+      newScale = Math.max(1, Math.min(newScale, maxZoom.current)); // Limit zoom between 1x and 3x
+      setScale(newScale);
+      startDistance.current = newDistance; // Update start distance for smooth scaling
     }
   };
 
   const handleTouchEnd: TouchEventHandler<HTMLDivElement> = (e) => {
     (e.target as HTMLElement).style.cursor = "grab";
     setisGrabbing(false);
+    startDistance.current = 0;
   };
+  //
+  function getDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
 
   return (
     <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
@@ -393,11 +416,12 @@ function App() {
         onDoubleClick={(e) => {
           panAdjustOnDblClick(e);
         }}
-        className={`bg-white cursor-grab relative z-0 w-full h-full`}
+        className={`bg-white cursor-grab relative z-0 w-full h-full touch-none`}
         animate={{
           transform: `translate(${position.x}px, ${position.y}px)`,
         }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
+        // can have conditional animations?
+        transition={{ duration: 0.1, ease: "linear" }}
         // style={{
         //   transform: `translate(${position.x}px, ${position.y}px)`,
         // }}
