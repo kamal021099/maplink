@@ -60,7 +60,7 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
 
   return (
     <div>
-      <div className="p-2 bg-slate-300 rounded-lg absolute top-8 right-12 z-10">
+      <div className="p-2 bg-slate-300 rounded-lg absolute top-8 right-12 z-50">
         <button
           onClick={() => {
             onOpen();

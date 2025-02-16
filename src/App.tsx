@@ -396,7 +396,11 @@ function App() {
 
   return (
     <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
-      <Ads />
+      <Ads
+        image="/assets/ads/aero.jpg"
+        classname="!w-[70%] mx-auto !right-[50%] translate-x-[50%] mb-2 !h-[14%]"
+      />
+      {/* <Ads position="LEFT" /> */}
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}

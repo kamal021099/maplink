@@ -9,9 +9,15 @@ enum Positon {
 
 type Props = {
   position?: string;
+  classname?: string;
+  image?: string;
 };
 
-export default function Ads({ position = Positon.Top }: Props) {
+export default function Ads({
+  position = Positon.Top,
+  classname,
+  image,
+}: Props) {
   return (
     <div
       style={{
@@ -19,7 +25,7 @@ export default function Ads({ position = Positon.Top }: Props) {
         width: `${
           position === Positon.Top || position === Positon.Bottom
             ? "100%"
-            : "20%"
+            : "15%"
         }`,
         height: `${
           position === Positon.Top || position === Positon.Bottom
@@ -30,9 +36,21 @@ export default function Ads({ position = Positon.Top }: Props) {
         bottom: 0,
         right: 0,
       }}
-      className="z-40"
+      className={`z-40 ${classname}`}
     >
-      Ads
+      {image ? (
+        <img
+          src={image}
+          className="w-full h-full object-cover origin-center inline-block"
+          alt="ad"
+        />
+      ) : (
+        <iframe
+          width="100%"
+          height="100%"
+          src="https://www.youtube.com/embed/tgbNymZ7vqY?autoplay=1&mute=1&loop=1"
+        ></iframe>
+      )}
     </div>
   );
 }
