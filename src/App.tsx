@@ -5,6 +5,7 @@
 import { useState, useRef, useEffect, MouseEventHandler } from "react";
 import "./App.css";
 import Map from "./assets/mapplic.svg";
+import Map2 from "./assets/mapplic2.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
 import logo from "./assets/maplink.png";
 import { edges, vertices, vertexMap, idMap } from "./utils/data";
@@ -16,10 +17,12 @@ import { motion } from "motion/react";
 import ZoomButtons from "./components/ZoomButtons.tsx/ZoomButtons";
 import Ads from "./components/Ads/Ads";
 import Categories from "./components/Categories/Categories";
+import FloorSelection from "./components/FloorSelection/FloorSelection";
 
 const graph = makeGraph(vertices, edges);
 
 function App() {
+  const [floor, setfloor] = useState(1);
   const startPosition = useRef({ x: 0, y: 0 });
   const [position, setPosition] = useState({ x: 0, y: -150 });
   const [isGrabbing, setisGrabbing] = useState<boolean>();
@@ -29,6 +32,7 @@ function App() {
   //
 
   const mapRef = useRef(null);
+  const map2Ref = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [pathData, setpathData] = useState("");
   // console.log(pathData);
@@ -396,6 +400,7 @@ function App() {
 
   return (
     <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
+      <FloorSelection floor={floor} setfloor={setfloor} />
       <Ads
         image="/assets/ads/aero.jpg"
         classname="!w-[70svw] mx-auto !right-[50%] translate-x-[50%] mb-2 !h-[14%]"
@@ -469,7 +474,7 @@ function App() {
             }}
           >
             {/* @ts-nocheck */}
-            <Map ref={mapRef} />
+            {floor === 1 ? <Map ref={mapRef} /> : <Map2 ref={map2Ref} />}
           </div>
         </motion.div>
         {/* overlay */}
