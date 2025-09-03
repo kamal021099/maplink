@@ -4,6 +4,7 @@ import { useCapture } from "../../hooks/useCapture";
 import QRCode from "react-qr-code";
 import { Spin } from "antd";
 import { useEffect, useState } from "react";
+import { getAssetPath } from "../../utils/assets";
 
 type Props = {
   open: boolean;
@@ -15,6 +16,19 @@ type Props = {
 export default function Download({ onOpen, onClose, open, svgRef }: Props) {
   const { mutate: upload, isPending, isError, data } = useCapture();
   const [url, seturl] = useState<string>("www.google.com");
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Check if screen is mobile size
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 640); // 640px is Tailwind's 'sm' breakpoint
+    };
+
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
 
   const handleDownload = async () => {
     await captureSnapshot();
@@ -60,35 +74,52 @@ export default function Download({ onOpen, onClose, open, svgRef }: Props) {
 
   return (
     <div>
-      <div className="p-2 bg-slate-300 rounded-lg absolute top-8 right-12 z-50 select-none">
+      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg absolute top-4 sm:top-8 right-4 sm:right-12 z-50 select-none">
         <button
           onClick={() => {
             onOpen();
             handleDownload();
           }}
+          className="flex items-center justify-center"
         >
           <img
-            src="/assets/download.svg"
+            src={getAssetPath("assets/download.svg")}
             alt="download"
-            className="inline-block w-[40px] aspect-square"
+            className="inline-block w-[24px] sm:w-[32px] md:w-[32px] aspect-square"
           />
         </button>
       </div>
-      <Drawer title="Download your map" onClose={onClose} open={open}>
-        <div className="flex flex-col justify-center items-center w-full h-full">
-          {isPending && <Spin />}
+      <Drawer
+        title="Download your map"
+        onClose={onClose}
+        open={open}
+        placement={isMobile ? "bottom" : "right"}
+        height={isMobile ? "80vh" : undefined}
+        width={isMobile ? undefined : 400}
+      >
+        <div className="flex flex-col justify-center items-center w-full h-full px-2 sm:px-0">
+          {isPending && <Spin size="large" />}
           {!isPending && (
             <>
-              <div className="p-8 aspect-square mx-auto rounded-2xl border-4">
+              <div className="p-4 sm:p-8 aspect-square mx-auto rounded-2xl border-4 max-w-[280px] sm:max-w-none">
                 <QRCode
-                  style={{
-                    width: "fit",
-                  }}
+                  style={
+                    isMobile
+                      ? {
+                          width: "100%",
+                          height: "100%",
+                          maxWidth: "200px",
+                          maxHeight: "200px",
+                        }
+                      : {
+                          width: "fit",
+                        }
+                  }
                   value={url}
                 />
               </div>
-              <h4 className="p-2 font-bold">
-                Scan the qr to get the image of your route in your device.
+              <h4 className="p-2 font-bold text-sm sm:text-base text-center">
+                Scan the QR to get the image of your route in your device.
               </h4>
             </>
           )}

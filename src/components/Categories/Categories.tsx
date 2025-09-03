@@ -4,6 +4,7 @@
 import { Drawer, Select } from "antd";
 import { categorizedBrands, idMap } from "../../utils/data";
 import { useEffect, useState } from "react";
+import { getAssetPath } from "../../utils/assets";
 
 export default function Categories({ setSelectedPath }: any) {
   const [open, setopen] = useState(false);
@@ -33,15 +34,36 @@ export default function Categories({ setSelectedPath }: any) {
 
   return (
     <div>
-      <div className="p-2 bg-black rounded-lg text-white cursor-pointer font-bold">
-        <button
-          onClick={() => {
-            setopen(true);
-          }}
-        >
-          Categories
-        </button>
+      <div
+        onClick={() => {
+          setopen(true);
+        }}
+        className="p-2 bg-black rounded-lg text-white cursor-pointer font-bold"
+      >
+        <button>Categories</button>
       </div>
+
+      {/* Show selected category with remove option */}
+      {selectValue !== "all" && (
+        <div className="mt-1   pr-2 pl-1 rounded-lg flex items-center justify-between shadow-sm">
+          <span className="text-[12px] font-bold text-black">
+            <span className="italic font-normal text-black">
+              Category Selected:
+            </span>{" "}
+            <span className="italic font-bold text-black">
+              {categorizedBrands[selectValue]?.label}
+            </span>
+          </span>
+          <button
+            onClick={() => setSelectValue("all")}
+            className="text-blue-400 hover:text-red-500 hover:bg-red-50 font-bold text-lg p-1 ml-1 w-3 h-3 rounded-full flex items-center justify-center transition-all duration-200"
+            title="Remove filter"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       <Drawer
         title="Find your favourite store"
         onClose={() => setopen(false)}
@@ -71,7 +93,7 @@ export default function Categories({ setSelectedPath }: any) {
             key={brand.code}
           >
             <img
-              src={`/assets/logosByIds/${brand.code}.svg`}
+              src={getAssetPath(`assets/logosByIds/${brand.code}.svg`)}
               className="inline-block w-[60px] aspect-square"
               alt={brand.name}
             />

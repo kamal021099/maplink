@@ -5,10 +5,21 @@
 @layer components {
   .input-loc {
     @apply bg-gray-100 rounded-md p-2;
-    caret-color: transparent;
+    caret-color: auto;
     cursor: auto;
   }
   .input-loc:focus {
     @apply outline-none;
+  }
+
+  .autocomplete-dropdown {
+    @apply absolute top-full left-0 w-full bg-white border border-gray-300 rounded-md shadow-lg z-50 max-h-48 overflow-y-auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .autocomplete-dropdown li {
+    @apply hover:bg-gray-100 border-b border-gray-200 last:border-b-0;
   }
 }

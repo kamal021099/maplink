@@ -8,3 +8,9 @@
   fill: white;
   stroke: #26a9e0;
 }
+.location-selected {
+  /* Location path styling for loc1 and loc2 */
+  fill: #ffeb3b !important; /* Bright yellow fill */
+  stroke: #ff5722 !important; /* Orange stroke */
+  stroke-width: 2px !important;
+}

@@ -2,7 +2,13 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import { useState, useRef, useEffect, MouseEventHandler } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  MouseEventHandler,
+  useCallback,
+} from "react";
 import "./App.css";
 import Map from "./assets/mapplic.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
@@ -16,16 +22,17 @@ import { motion } from "motion/react";
 import ZoomButtons from "./components/ZoomButtons.tsx/ZoomButtons";
 import Ads from "./components/Ads/Ads";
 import Categories from "./components/Categories/Categories";
+import { getAssetPath } from "./utils/assets";
 
 const graph = makeGraph(vertices, edges);
 
 function App() {
   const startPosition = useRef({ x: 0, y: 0 });
-  const [position, setPosition] = useState({ x: 0, y: -150 });
+  const [position, setPosition] = useState({ x: 150, y: -150 });
   const [isGrabbing, setisGrabbing] = useState<boolean>();
   const [scale, setScale] = useState(0.933);
   // this should be different as for different screen size(as the dimenstion is static and responsiveness is being taken care by the scale)
-  const maxZoom = useRef(1.5);
+  const maxZoom = useRef(2);
   //
 
   const mapRef = useRef(null);
@@ -102,6 +109,20 @@ function App() {
   };
 
   const handleClear = () => {
+    // Remove location styling from current loc1 and loc2
+    if (loc1) {
+      const loc1Element = document.getElementById(loc1);
+      if (loc1Element) {
+        loc1Element.classList.remove("location-selected");
+      }
+    }
+    if (loc2) {
+      const loc2Element = document.getElementById(loc2);
+      if (loc2Element) {
+        loc2Element.classList.remove("location-selected");
+      }
+    }
+
     setloc1("");
     setloc2("");
     setpathData("");
@@ -284,27 +305,36 @@ function App() {
     }
   }
 
-  const handleZoom = (e: any) => {
-    // TODO: adjust pan somehow to keep things somewhat in focus
-    const delta = e.deltaY;
-    const speed = 0.05;
-    if (delta < 0) {
-      // limit zoom in
-      if (scale > maxZoom.current) return;
-      setScale((prev) => (prev += speed));
-      // setPosition((prev) => {
-      //   return { x: prev.x - e.clientX / 100, y: prev.y - e.clientY / 100 };
-      // });
-    } else {
-      if (scale <= initialScale.current) return;
-      setScale((prev) => (prev -= speed));
-      // setPosition((prev) => {
-      //   return {
-      //     x: (prev.x /= 1.1),
-      //     y: (prev.y /= 1.1),
-      //   };
-      // });
-    }
+  const handleZoom = (e: React.WheelEvent) => {
+    e.preventDefault();
+
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const cursorX = e.clientX;
+    const cursorY = e.clientY;
+
+    const oldScale = scale;
+    let newScale = oldScale;
+    const factor = 1.2;
+
+    if (e.deltaY < 0) newScale *= factor;
+    else newScale /= factor;
+
+    newScale = Math.max(
+      initialScale.current,
+      Math.min(maxZoom.current, newScale)
+    );
+    if (newScale === oldScale) return;
+
+    // Compute world coordinates at cursor before zoom
+    const worldX = (cursorX - position.x) / oldScale;
+    const worldY = (cursorY - position.y) / oldScale;
+
+    // Adjust position so same world point lands under cursor after zoom
+    const newX = cursorX - worldX * newScale;
+    const newY = cursorY - worldY * newScale;
+
+    setScale(newScale);
+    setPosition({ x: newX, y: newY });
   };
 
   const panAdjustOnDblClick = (e: any) => {
@@ -338,10 +368,75 @@ function App() {
     });
   }, []);
 
+  // Handle loc1 styling when it changes
+  useEffect(() => {
+    // Remove previous loc1 styling
+    Object.keys(idMap).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && id !== loc1 && id !== loc2) {
+        el.classList.remove("location-selected");
+      }
+    });
+
+    // Add styling to current loc1
+    if (loc1) {
+      const loc1Element = document.getElementById(loc1);
+      if (loc1Element) {
+        loc1Element.classList.add("location-selected");
+      }
+    }
+  }, [loc1, loc2]);
+
+  // Handle loc2 styling when it changes
+  useEffect(() => {
+    // Remove previous loc2 styling (except for loc1)
+    Object.keys(idMap).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && id !== loc1 && id !== loc2) {
+        el.classList.remove("location-selected");
+      }
+    });
+
+    // Add styling to current loc2
+    if (loc2) {
+      const loc2Element = document.getElementById(loc2);
+      if (loc2Element) {
+        loc2Element.classList.add("location-selected");
+      }
+    }
+  }, [loc2, loc1]);
+
   const handleSetLocation = (loc: any) => {
-    // handleSetLocation
-    if (loc1 === "") setloc1(loc);
-    else setloc2(loc);
+    // Remove previous location styling
+    if (loc1 === "") {
+      // Setting loc1
+      if (loc1) {
+        const prevLoc1Element = document.getElementById(loc1);
+        if (prevLoc1Element) {
+          prevLoc1Element.classList.remove("location-selected");
+        }
+      }
+      setloc1(loc);
+      // Add styling to new loc1
+      const newLoc1Element = document.getElementById(loc);
+      if (newLoc1Element) {
+        newLoc1Element.classList.add("location-selected");
+      }
+    } else {
+      // Setting loc2
+      if (loc2) {
+        const prevLoc2Element = document.getElementById(loc2);
+        if (prevLoc2Element) {
+          prevLoc2Element.classList.remove("location-selected");
+        }
+      }
+      setloc2(loc);
+      // Add styling to new loc2
+      const newLoc2Element = document.getElementById(loc);
+      if (newLoc2Element) {
+        newLoc2Element.classList.add("location-selected");
+      }
+    }
   };
   // TODO: try using ref for position, becuase it might be cause rendering issues
   const [startDistance, setstartDistance] = useState(0);
@@ -364,29 +459,67 @@ function App() {
   // TODO: need to set the zoom such that the relative position of the fingers to the element is preserved
   const handleTouchMove: TouchEventHandler<HTMLDivElement> = (e) => {
     if (e.touches.length === 1) {
-      console.log("single touch");
-      const touch = e.touches[0]; // Get the first touch point
+      // --- Panning ---
+      const touch = e.touches[0];
       const newX = touch.clientX - startPosition.current.x;
       const newY = touch.clientY - startPosition.current.y;
       setPosition({ x: newX, y: newY });
     }
+
     if (e.touches.length === 2) {
-      console.log("double touch");
+      // --- Pinch Zoom ---
+      e.preventDefault();
+
       const newDistance = getDistance(e.touches);
-      const scaleChange = newDistance / startDistance;
-      let newScale = scale;
-      newScale *= scaleChange; // Update the scale
-      newScale = Math.max(1, Math.min(newScale, maxZoom.current)); // Limit zoom between 1x and 3x
+
+      // Sensitivity factor to reduce zoom speed
+      const ZOOM_SENSITIVITY = 0.005; // smaller = slower zoom
+      const scaleDelta = 1 + (newDistance - startDistance) * ZOOM_SENSITIVITY;
+
+      let newScale = scale * scaleDelta;
+      newScale = Math.max(
+        initialScale.current,
+        Math.min(maxZoom.current, newScale)
+      );
+      if (newScale === scale) return;
+
+      // Midpoint between touches relative to container
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+
+      // World coords under midpoint before zoom
+      const worldX = (midX - position.x) / scale;
+      const worldY = (midY - position.y) / scale;
+
+      // Keep midpoint fixed
+      const newX = midX - worldX * newScale;
+      const newY = midY - worldY * newScale;
+
       setScale(newScale);
-      setstartDistance(newDistance); // Update start distance for smooth scaling
+      setPosition({ x: newX, y: newY });
+
+      // Reset distance to avoid compounding
+      setstartDistance(newDistance);
     }
   };
 
   const handleTouchEnd: TouchEventHandler<HTMLDivElement> = (e) => {
-    (e.target as HTMLElement).style.cursor = "grab";
-    setisGrabbing(false);
-    setstartDistance(0);
+    if (e.touches.length === 1) {
+      // Reset pan start when one finger remains
+      const touch = e.touches[0];
+      startPosition.current = {
+        x: touch.clientX - position.x,
+        y: touch.clientY - position.y,
+      };
+    }
+
+    if (e.touches.length < 2) {
+      // Reset pinch state
+      setstartDistance(0);
+    }
   };
+
   //
   function getDistance(touches) {
     const dx = touches[0].clientX - touches[1].clientX;
@@ -396,16 +529,18 @@ function App() {
 
   return (
     <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
-      <Ads
-        image="/assets/ads/aero.jpg"
-        classname="!w-[70svw] mx-auto !right-[50%] translate-x-[50%] mb-2 !h-[14%]"
-      />
-      {/* <Ads position="LEFT" /> */}
+      {/* <Ads
+        image="/assets/ads/ad2.jpeg"
+        classname="!w-[50svw] mx-auto !right-[50%] translate-x-[50%] mb-2 !h-[10%]"
+      /> */}
+
       <LocationInputs
         handleSubmit={handleSubmit}
         handleClear={handleClear}
         loc1={idMap[loc1]}
         loc2={idMap[loc2]}
+        setLoc1={setloc1}
+        setLoc2={setloc2}
         setSelectedPath={setselectedPath}
       />
 
@@ -511,8 +646,12 @@ function App() {
           )}
         </motion.div>
       </motion.div>
-      <div className="absolute right-8 bottom-8 w-[200px] h-auto z-50">
-        <img src={logo} alt="logo" className="w-full object-contain" />
+      <div className="absolute right-8 bottom-8 w-[250px] h-auto z-50 p-3 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg border border-white/20">
+        <img
+          src={logo}
+          alt="logo"
+          className="w-full object-contain drop-shadow-md"
+        />
       </div>
     </div>
   );
