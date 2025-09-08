@@ -205,7 +205,7 @@ export default function LocationInputs({
       <div className="mb-4">
         <Ads
           classname="!static !object-cover !w-full !h-auto !pointer-events-none rounded-l pt-4"
-          image={getAssetPath("/assets/ads/aero.png")}
+          image={getAssetPath("/assets/ads/ad2.jpg")}
           position="RIGHT"
         />
       </div>
