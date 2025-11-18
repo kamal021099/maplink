@@ -86,6 +86,20 @@ export const locations: {
   V21: "C C C",
 };
 
+export const offers = [
+  { brandName: "Zara", code: "g450", offerPercent: 30, offerType: "upto" },
+  { brandName: "NewYorker", code: "g310", offerPercent: 25, offerType: "flat" },
+  { brandName: "Sinsay", code: "g130", offerPercent: 40, offerType: "upto" },
+  {
+    brandName: "Pull & Bear",
+    code: "g225",
+    offerPercent: 20,
+    offerType: "flat",
+  },
+  { brandName: "Carrefour", code: "g050", offerPercent: 15, offerType: "upto" },
+  { brandName: "Dr. Max", code: "g370", offerPercent: 10, offerType: "flat" },
+];
+
 export const categorizedBrands = {
   all: {
     label: "All Brands",

@@ -1,17 +1,29 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
-import { Drawer, Select } from "antd";
-import { categorizedBrands, idMap } from "../../utils/data";
+import { Drawer, Select, Checkbox } from "antd";
+import { categorizedBrands, idMap, offers } from "../../utils/data";
 import { useEffect, useState } from "react";
 import { getAssetPath } from "../../utils/assets";
 
 export default function Categories({ setSelectedPath }: any) {
   const [open, setopen] = useState(false);
   const [selectValue, setSelectValue] = useState<string>("all");
+  const [showOnlyWithOffers, setShowOnlyWithOffers] = useState(false);
+
   const handleSelectChange = (value) => {
     setSelectValue(value);
   };
+
+  const getOfferForBrand = (brandCode: string) => {
+    return offers.find((offer) => offer.code === brandCode);
+  };
+
+  const filteredBrands = showOnlyWithOffers
+    ? categorizedBrands[selectValue].brands.filter((brand) =>
+        offers.some((offer) => offer.code === brand.code)
+      )
+    : categorizedBrands[selectValue].brands;
 
   useEffect(() => {
     // highlight the boxes
@@ -40,7 +52,7 @@ export default function Categories({ setSelectedPath }: any) {
         }}
         className="p-2 bg-black rounded-lg text-white cursor-pointer font-bold"
       >
-        <button>Categories</button>
+        <button>Offers and Categories</button>
       </div>
 
       {/* Show selected category with remove option */}
@@ -83,23 +95,44 @@ export default function Categories({ setSelectedPath }: any) {
             };
           })}
         />
-        {categorizedBrands[selectValue].brands.map((brand: any) => (
-          <div
-            onClick={() => {
-              setSelectedPath(brand.code);
-              setopen(false);
-            }}
-            className="py-4 pl-2 flex gap-4 items-center cursor-pointer"
-            key={brand.code}
+
+        <div className="mt-4 mb-4">
+          <Checkbox
+            checked={showOnlyWithOffers}
+            onChange={(e) => setShowOnlyWithOffers(e.target.checked)}
           >
-            <img
-              src={getAssetPath(`assets/logosByIds/${brand.code}.svg`)}
-              className="inline-block w-[60px] aspect-square"
-              alt={brand.name}
-            />
-            <h1 className="text-2xl">{brand.name}</h1>
-          </div>
-        ))}
+            Show only with offers
+          </Checkbox>
+        </div>
+
+        {filteredBrands.map((brand: any) => {
+          const offer = getOfferForBrand(brand.code);
+          return (
+            <div
+              onClick={() => {
+                setSelectedPath(brand.code);
+                setopen(false);
+              }}
+              className="py-4 pl-2 flex gap-4 items-center cursor-pointer border-b border-gray-100 hover:bg-gray-50"
+              key={brand.code}
+            >
+              <img
+                src={getAssetPath(`assets/logosByIds/${brand.code}.svg`)}
+                className="inline-block w-[60px] aspect-square"
+                alt={brand.name}
+              />
+              <div className="flex-1">
+                <h1 className="text-2xl font-semibold">{brand.name}</h1>
+                {offer && (
+                  <div className="mt-1 inline-block bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                    {offer.offerType === "upto" ? "Upto" : "Flat"}{" "}
+                    {offer.offerPercent}% OFF
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </Drawer>
     </div>
   );

@@ -13,6 +13,7 @@ import "./App.css";
 import Map from "./assets/mapplic.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
 import logo from "./assets/maplink.png";
+import cmLogo from "./assets/cm.png";
 import { edges, vertices, vertexMap, idMap } from "./utils/data";
 import { makeGraph } from "./utils/graph";
 import Download from "./components/Drawer/Download";
@@ -646,12 +647,22 @@ function App() {
           )}
         </motion.div>
       </motion.div>
-      <div className="absolute right-8 bottom-8 w-[250px] h-auto z-50 p-3 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg border border-white/20">
+      <div className="absolute right-8 bottom-8 w-[200px] h-auto z-50 p-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg border border-white/20">
         <img
           src={logo}
           alt="logo"
           className="w-full object-contain drop-shadow-md"
         />
+        <div className="border-t border-gray-200 flex items-center pt-1">
+          <span className="text-[12px] text-gray-500 font-light tracking-wide uppercase">
+            Developed by
+          </span>
+          <img
+            src={cmLogo}
+            alt="company logo"
+            className="h-8 object-contain opacity-80"
+          />
+        </div>
       </div>
     </div>
   );
