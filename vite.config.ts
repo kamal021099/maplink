@@ -5,6 +5,7 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: "./", // Important for Electron
   plugins: [
     react(),
     svgr({
@@ -18,8 +19,20 @@ export default defineConfig({
       include: "**/*.svg",
     }),
     viteStaticCopy({
-      targets: [{ src: "src/assets", dest: "" }], // Copy to dist/assets
+      targets: [
+        { src: "src/assets", dest: "" }, // Copy src/assets to dist/assets
+        { src: "public/assets", dest: "" }, // Copy public/assets to dist/assets
+      ],
     }),
   ],
-  // publicDir: "src/assets",
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        assetFileNames: "assets/[name].[ext]", // Keep asset names simple
+      },
+    },
+  },
+  publicDir: "public",
 });

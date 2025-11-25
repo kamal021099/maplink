@@ -41,7 +41,7 @@ export const vertexMap: {
   g310: "V8",
   g365: "V5",
   g370: "V6",
-  vd: "V9",
+  // vd: "V9",
   g130: "V10",
   g172: "V13",
   g225: "V15",
@@ -59,7 +59,7 @@ export const idMap: {
   g310: "NewYorker",
   g365: "LC",
   g370: "Dr. Max",
-  vd: "Dedeman",
+  // vd: "Dedeman",
   g130: "Sinsay",
   g172: "House",
   g225: "Pull & Bear",
@@ -86,6 +86,20 @@ export const locations: {
   V21: "C C C",
 };
 
+export const offers = [
+  { brandName: "Zara", code: "g450", offerPercent: 30, offerType: "upto" },
+  { brandName: "NewYorker", code: "g310", offerPercent: 25, offerType: "flat" },
+  { brandName: "Sinsay", code: "g130", offerPercent: 40, offerType: "upto" },
+  {
+    brandName: "Pull & Bear",
+    code: "g225",
+    offerPercent: 20,
+    offerType: "flat",
+  },
+  { brandName: "Carrefour", code: "g050", offerPercent: 15, offerType: "upto" },
+  { brandName: "Dr. Max", code: "g370", offerPercent: 10, offerType: "flat" },
+];
+
 export const categorizedBrands = {
   all: {
     label: "All Brands",
@@ -95,7 +109,7 @@ export const categorizedBrands = {
       { code: "g310", name: "NewYorker" },
       { code: "g365", name: "LC" },
       { code: "g370", name: "Dr. Max" },
-      { code: "vd", name: "Dedeman" },
+      // { code: "vd", name: "Dedeman" },
       { code: "g130", name: "Sinsay" },
       { code: "g172", name: "House" },
       { code: "g225", name: "Pull & Bear" },
@@ -123,7 +137,7 @@ export const categorizedBrands = {
     brands: [
       { code: "g050", name: "Carrefour" },
       { code: "g365", name: "LC" },
-      { code: "vd", name: "Dedeman" },
+      // { code: "vd", name: "Dedeman" },
       { code: "g040", name: "C C C" },
     ],
   },

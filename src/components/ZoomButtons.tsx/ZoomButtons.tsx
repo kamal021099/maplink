@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { getAssetPath } from "../../utils/assets";
 
 type Props = {
   setScale?: any;
@@ -14,47 +15,50 @@ export default function ZoomButtons({
   initialScale,
 }: Props) {
   return (
-    <div className="absolute flex gap-2 bottom-8 left-12 z-50 select-none">
-      <div className="p-2 bg-slate-300 rounded-lg">
+    <div className="absolute flex gap-1 sm:gap-2 bottom-4 sm:bottom-8 left-4 sm:left-12 z-50 select-none">
+      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg">
         <button
           onClick={() => {
             if (scale >= 2) return;
             setScale((prev: any) => (prev += prev / 10));
           }}
+          className="flex items-center justify-center"
         >
           <img
-            src="/assets/plus.svg"
+            src={getAssetPath("assets/plus.svg")}
             alt="zIn"
-            className="inline-block w-[40px] aspect-square"
+            className="inline-block w-[24px] sm:w-[32px] md:w-[32px] aspect-square"
           />
         </button>
       </div>
-      <div className="p-2 bg-slate-300 rounded-lg">
+      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg">
         <button
           onClick={() => {
             if (scale <= 0.533) return;
             setScale((prev: any) => (prev -= prev / 10));
           }}
+          className="flex items-center justify-center"
         >
           <img
-            src="/assets/minus.svg"
+            src={getAssetPath("assets/minus.svg")}
             alt="zOut"
-            className="inline-block w-[40px] aspect-square"
+            className="inline-block w-[24px] sm:w-[32px] md:w-[32px] aspect-square"
           />
         </button>
       </div>
-      <div className="p-2 bg-slate-300 rounded-lg">
+      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg">
         <button
           onClick={() => {
             if (scale <= 0.533) return;
             setScale(initialScale);
             setPosition({ x: 0, y: -150 });
           }}
+          className="flex items-center justify-center"
         >
           <img
-            src="/assets/reset.svg"
+            src={getAssetPath("assets/reset.svg")}
             alt="reset"
-            className="inline-block w-[40px] aspect-square"
+            className="inline-block w-[24px] sm:w-[32px] md:w-[32px] aspect-square"
           />
         </button>
       </div>
