@@ -12,8 +12,8 @@ import {
 import "./App.css";
 import Map from "./assets/mapplic.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
-import logo from "./assets/maplink.png";
-import cmLogo from "./assets/cm.png";
+import logo from "./assets/ozonet.webp";
+import cmLogo from "./assets/ozonet.webp";
 import { edges, vertices, vertexMap, idMap } from "./utils/data";
 import { makeGraph } from "./utils/graph";
 import Download from "./components/Drawer/Download";
@@ -576,9 +576,9 @@ function App() {
         }}
         // can have conditional animations?
         transition={{ duration: 0.5, ease: "easeOut" }}
-        // style={{
-        //   transform: `translate(${position.x}px, ${position.y}px)`,
-        // }}
+      // style={{
+      //   transform: `translate(${position.x}px, ${position.y}px)`,
+      // }}
       >
         {/* zoomable div */}
         <motion.div
@@ -653,7 +653,7 @@ function App() {
           alt="logo"
           className="w-full object-contain drop-shadow-md"
         />
-        <div className="border-t border-gray-200 flex items-center pt-1">
+        {/* <div className="border-t border-gray-200 flex items-center pt-1">
           <span className="text-[12px] text-gray-500 font-light tracking-wide uppercase">
             Developed by
           </span>
@@ -662,7 +662,7 @@ function App() {
             alt="company logo"
             className="h-8 object-contain opacity-80"
           />
-        </div>
+        </div> */}
       </div>
     </div>
   );

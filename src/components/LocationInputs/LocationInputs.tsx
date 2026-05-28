@@ -202,13 +202,13 @@ export default function LocationInputs({
       </div>
       <Categories setSelectedPath={setSelectedPath} />
 
-      <div className="mb-4">
+      {/* <div className="mb-4">
         <Ads
           classname="!static !object-cover !w-full !h-auto !pointer-events-none rounded-l pt-4"
           image={getAssetPath("/assets/ads/ad2.jpg")}
           position="RIGHT"
         />
-      </div>
+      </div> */}
     </div>
   );
 }
