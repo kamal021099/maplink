@@ -3,8 +3,8 @@ import React, { useEffect } from "react";
 import Categories from "../Categories/Categories";
 import "./LocationInputs.css";
 import { idMap } from "../../utils/data";
-import Ads from "../Ads/Ads";
-import getAssetPath from "../../utils/assets";
+// import Ads from "../Ads/Ads";
+// import getAssetPath from "../../utils/assets";
 
 type Props = {
   loc1?: string;
