@@ -4,22 +4,22 @@
 
 @layer components {
   .input-loc {
-    @apply bg-gray-100 rounded-md p-2;
+    @apply bg-sobha-cream border border-sobha-sand rounded-md p-2 text-sobha-ink placeholder:text-sobha-bronze/60;
     caret-color: auto;
     cursor: auto;
   }
   .input-loc:focus {
-    @apply outline-none;
+    @apply outline-none border-sobha-brass;
   }
 
   .autocomplete-dropdown {
-    @apply absolute top-full left-0 w-full bg-white border border-gray-300 rounded-md shadow-lg z-50 max-h-48 overflow-y-auto;
+    @apply absolute top-full left-0 w-full bg-sobha-linen border border-sobha-sand rounded-md shadow-lg z-50 max-h-48 overflow-y-auto text-sobha-ink;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
   .autocomplete-dropdown li {
-    @apply hover:bg-gray-100 border-b border-gray-200 last:border-b-0;
+    @apply hover:bg-sobha-champagne/50 border-b border-sobha-sand last:border-b-0;
   }
 }

@@ -117,16 +117,16 @@ export default function LocationInputs({
 
   return (
     <div
-      className="flex flex-col gap-3 p-4 bg-slate-300 rounded-lg absolute top-8 left-8 z-10 select-none max-h-[85%] overflow-hidden max-w-[15%]"
+      className="flex flex-col gap-3 p-4 bg-sobha-ivory/95 backdrop-blur-sm border border-sobha-sand shadow-lg rounded-xl text-sobha-ink absolute top-8 left-8 z-10 select-none max-h-[85%] overflow-hidden max-w-[15%]"
       style={{
         transformOrigin: "top left",
         transform: `scale(${scaleLevel()})`,
       }}
     >
-      <p className="font-bold">Directions</p>
+      <p className="font-serif text-xl leading-none text-sobha-ink">Directions</p>
       <div className="flex flex-col gap-3">
         <div style={{ position: "relative" }}>
-          <label className="block text-sm font-medium mb-1">From</label>
+          <label className="block text-xs uppercase tracking-[0.18em] text-sobha-bronze mb-1">From</label>
           <input
             className="input-loc"
             type="text"
@@ -152,7 +152,7 @@ export default function LocationInputs({
           )}
         </div>
         <div style={{ position: "relative" }}>
-          <label className="block text-sm font-medium mb-1">To</label>
+          <label className="block text-xs uppercase tracking-[0.18em] text-sobha-bronze mb-1">To</label>
           <input
             className="input-loc"
             type="text"
@@ -179,7 +179,7 @@ export default function LocationInputs({
         </div>
         <div className="flex gap-2">
           <button
-            className="bg-black hover:bg-slate-800 text-white font-bold py-2 px-2 rounded-md grow"
+            className="bg-sobha-ink hover:bg-sobha-bark text-sobha-ivory font-semibold py-2 px-2 rounded-md grow"
             onClick={() => {
               if (handleSubmit) {
                 handleSubmit();
@@ -189,7 +189,7 @@ export default function LocationInputs({
             Show way
           </button>
           <button
-            className="bg-blue-500 hover:bg-blue-500 text-white font-bold py-2 px-2 rounded-md grow"
+            className="bg-sobha-brass hover:bg-sobha-champagne text-sobha-ink font-semibold py-2 px-2 rounded-md grow"
             onClick={() => {
               if (handleClear) {
                 handleClear();

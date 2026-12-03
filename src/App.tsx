@@ -10,7 +10,7 @@ import {
   useCallback,
 } from "react";
 import "./App.css";
-import Map from "./assets/mapplic.svg";
+import Map from "./assets/dummy-map.svg";
 import LocationInputs from "./components/LocationInputs/LocationInputs";
 import logo from "./assets/ozonet.webp";
 import cmLogo from "./assets/ozonet.webp";
@@ -19,11 +19,17 @@ import { makeGraph } from "./utils/graph";
 import Download from "./components/Drawer/Download";
 import Details from "./components/Details/Details";
 import { SelectedDetails } from "./components/Details/SelectedDetails";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import ZoomButtons from "./components/ZoomButtons.tsx/ZoomButtons";
 import Ads from "./components/Ads/Ads";
 import Categories from "./components/Categories/Categories";
 import { getAssetPath } from "./utils/assets";
+import Entry from "./components/Entry/Entry";
+import FlatList from "./components/Flats/FlatList";
+import FlatGallery from "./components/Flats/FlatGallery";
+import BrochureDialog from "./components/Flats/BrochureDialog";
+import { isResidentialTower } from "./utils/flats";
+import { downloadBrochure } from "./utils/brochure";
 
 const graph = makeGraph(vertices, edges);
 
@@ -45,6 +51,12 @@ function App() {
   const [downloadOpen, setdownloadOpen] = useState<boolean>(false);
   const [categoryOpen, setcategoryOpen] = useState<boolean>(false);
   const [hoveredPath, sethoveredPath] = useState("");
+  // welcome gate + flat browser
+  const [entered, setEntered] = useState(false);
+  const [activeTower, setactiveTower] = useState(null);
+  const [activeFlat, setactiveFlat] = useState(null);
+  // flat whose brochure is being requested — opens the visitor-details gate
+  const [brochureFlat, setbrochureFlat] = useState(null);
 
   const handleMouseUp: MouseEventHandler<HTMLDivElement> = (e) => {
     (e.target as HTMLElement).style.cursor = "grab";
@@ -156,8 +168,35 @@ function App() {
   const [selectedPath, setselectedPath] = useState();
   const handleClick = (event: any) => {
     const id = event.target.id;
+    // Residential blocks open the flat browser instead of the tooltip.
+    if (isResidentialTower(id)) {
+      setselectedPath(undefined);
+      setactiveFlat(null);
+      setactiveTower(id);
+      return;
+    }
+    setactiveTower(null);
+    setactiveFlat(null);
     setselectedPath(id);
     return;
+  };
+
+  // mark the tower whose flat list is open
+  useEffect(() => {
+    Object.keys(idMap).forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === activeTower) el.classList.add("unit-active");
+      else el.classList.remove("unit-active");
+    });
+  }, [activeTower]);
+
+  // keep the route line clear of the panel once a tower is picked
+  const pickTowerLocation = (which: 1 | 2, id: string) => {
+    if (which === 1) setloc1(id);
+    else setloc2(id);
+    setactiveTower(null);
+    setactiveFlat(null);
   };
 
   // adding events
@@ -203,7 +242,7 @@ function App() {
     // Create solid path
     const solidPath = document.createElementNS(svgNamespace, "path");
     solidPath.setAttribute("class", "mapplic-routes-line");
-    solidPath.setAttribute("stroke", "#e94b4b");
+    solidPath.setAttribute("stroke", "#b4573a");
     solidPath.setAttribute("stroke-opacity", "0.3");
     solidPath.setAttribute("stroke-width", "6");
     solidPath.setAttribute("stroke-linecap", "round");
@@ -225,7 +264,7 @@ function App() {
     // Create dashed path
     const dashedPath = document.createElementNS(svgNamespace, "path");
     dashedPath.setAttribute("class", "mapplic-routes-dashed");
-    dashedPath.setAttribute("stroke", "#e94b4b");
+    dashedPath.setAttribute("stroke", "#b4573a");
     dashedPath.setAttribute("stroke-opacity", "1");
     dashedPath.setAttribute("stroke-width", "3");
     dashedPath.setAttribute("stroke-dasharray", "6 9");
@@ -265,7 +304,7 @@ function App() {
       outerCircle.setAttribute("cy", cy);
       outerCircle.setAttribute("fill", "none");
       outerCircle.setAttribute("r", "6");
-      outerCircle.setAttribute("stroke", "#e94b4b");
+      outerCircle.setAttribute("stroke", "#b4573a");
       outerCircle.setAttribute("stroke-width", "1");
 
       const animateR = document.createElementNS(svgNamespace, "animate");
@@ -291,7 +330,7 @@ function App() {
       const innerCircle = document.createElementNS(svgNamespace, "circle");
       innerCircle.setAttribute("cx", cx);
       innerCircle.setAttribute("cy", cy);
-      innerCircle.setAttribute("fill", "#e94b4b");
+      innerCircle.setAttribute("fill", "#b4573a");
       innerCircle.setAttribute("r", "6");
 
       group.appendChild(outerCircle);
@@ -529,7 +568,7 @@ function App() {
   }
 
   return (
-    <div className="w-screen h-svh overflow-hidden bg-white flex justify-center items-center relative p-24">
+    <div className="w-screen h-svh overflow-hidden bg-sobha-linen flex justify-center items-center relative p-24">
       {/* <Ads
         image="/assets/ads/ad2.jpeg"
         classname="!w-[50svw] mx-auto !right-[50%] translate-x-[50%] mb-2 !h-[10%]"
@@ -569,7 +608,7 @@ function App() {
         onDoubleClick={(e) => {
           // panAdjustOnDblClick(e);
         }}
-        className={`bg-white cursor-grab relative z-0 w-full h-full touch-none`}
+        className={`bg-sobha-linen cursor-grab relative z-0 w-full h-full touch-none`}
         initial={false}
         animate={{
           transform: `translate(${position.x}px, ${position.y}px)`,
@@ -594,7 +633,7 @@ function App() {
             minWidth: "100%",
             // aspectRatio: "1.68",
           }}
-          className="bg-white"
+          className="bg-sobha-linen"
         >
           {/* svg div with fixed initial height and width */}
           <div
@@ -647,7 +686,7 @@ function App() {
           )}
         </motion.div>
       </motion.div>
-      <div className="absolute right-8 bottom-8 w-[200px] h-auto z-50 p-4 bg-white/90 backdrop-blur-sm rounded-lg shadow-lg border border-white/20">
+      <div className="absolute right-8 bottom-8 w-[200px] h-auto z-50 p-4 bg-sobha-ivory/90 backdrop-blur-sm rounded-xl shadow-lg border border-sobha-sand">
         <img
           src={logo}
           alt="logo"
@@ -664,6 +703,55 @@ function App() {
           />
         </div> */}
       </div>
+      {/* flat browser for the clicked residential tower */}
+      <AnimatePresence>
+        {activeTower && (
+          <FlatList
+            key={activeTower}
+            towerId={activeTower}
+            activeFlatId={activeFlat?.id ?? null}
+            onClose={() => {
+              setactiveTower(null);
+              setactiveFlat(null);
+            }}
+            onSelectFlat={(flat: any) => setactiveFlat(flat)}
+            onSetStart={(id: string) => pickTowerLocation(1, id)}
+            onSetDestination={(id: string) => pickTowerLocation(2, id)}
+            onDownloadBrochure={(flat: any) => setbrochureFlat(flat)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* flat images, centred on screen */}
+      <AnimatePresence>
+        {activeFlat && (
+          <FlatGallery
+            flat={activeFlat}
+            onClose={() => setactiveFlat(null)}
+            onDownloadBrochure={(flat: any) => setbrochureFlat(flat)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* visitor details gate — the brochure downloads only once it is filled */}
+      <AnimatePresence>
+        {brochureFlat && (
+          <BrochureDialog
+            key={brochureFlat.id}
+            flat={brochureFlat}
+            onClose={() => setbrochureFlat(null)}
+            onSubmitted={() => {
+              downloadBrochure(brochureFlat);
+              setbrochureFlat(null);
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* welcome gate */}
+      <AnimatePresence>
+        {!entered && <Entry onEnter={() => setEntered(true)} />}
+      </AnimatePresence>
     </div>
   );
 }

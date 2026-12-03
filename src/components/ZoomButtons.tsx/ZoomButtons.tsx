@@ -16,7 +16,7 @@ export default function ZoomButtons({
 }: Props) {
   return (
     <div className="absolute flex gap-1 sm:gap-2 bottom-4 sm:bottom-8 left-4 sm:left-12 z-50 select-none">
-      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg">
+      <div className="p-1 sm:p-2 bg-sobha-ivory/90 border border-sobha-sand shadow-sm rounded-lg">
         <button
           onClick={() => {
             if (scale >= 2) return;
@@ -31,7 +31,7 @@ export default function ZoomButtons({
           />
         </button>
       </div>
-      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg">
+      <div className="p-1 sm:p-2 bg-sobha-ivory/90 border border-sobha-sand shadow-sm rounded-lg">
         <button
           onClick={() => {
             if (scale <= 0.533) return;
@@ -46,7 +46,7 @@ export default function ZoomButtons({
           />
         </button>
       </div>
-      <div className="p-1 sm:p-2 bg-slate-300 rounded-lg">
+      <div className="p-1 sm:p-2 bg-sobha-ivory/90 border border-sobha-sand shadow-sm rounded-lg">
         <button
           onClick={() => {
             if (scale <= 0.533) return;

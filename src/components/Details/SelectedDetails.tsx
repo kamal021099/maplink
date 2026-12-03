@@ -88,11 +88,14 @@ export function SelectedDetails({
       animate={{ opacity: 1, y: 0 }} // Final state (fully visible)
       transition={{ duration: 0.5 }} // Transition duration
     >
-      <div className="py-4 px-6 min-w-32 font-mono text-xl text-black font-bold shadow-xl bg-white rounded-md relative flex flex-col gap-2">
-        <div className="flex gap-2 justify-between">
-          <div>{idMap[heading]}</div>
+      <div className="py-3 px-4 min-w-32 text-sobha-ink shadow-xl bg-sobha-ivory border border-sobha-sand rounded-xl relative flex flex-col gap-2">
+        <div className="flex gap-3 justify-between items-start">
+          <div className="font-serif text-lg leading-tight">{idMap[heading]}</div>
           {/* cross button */}
-          <button onClick={handleCancel} className="cursor-pointer">
+          <button
+            onClick={handleCancel}
+            className="cursor-pointer text-sobha-bronze hover:text-sobha-clay transition-colors"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="h-4 w-4"
@@ -111,7 +114,7 @@ export function SelectedDetails({
         </div>
         <button
           onClick={handleSetLocation}
-          className="border rounded-md w-fit p-2 bg-black"
+          className="border border-sobha-ink rounded-md w-fit p-2 bg-sobha-ink hover:bg-sobha-bark transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -130,7 +133,7 @@ export function SelectedDetails({
         </button>
       </div>
 
-      <div className="absolute left-1/2 transform -translate-x-1/2 bottom-[-10px] border-l-[10px] border-r-[10px] border-t-[12px] border-t-white"></div>
+      <div className="absolute left-1/2 transform -translate-x-1/2 bottom-[-9px] border-l-[9px] border-r-[9px] border-t-[11px] border-t-sobha-ivory"></div>
     </motion.div>
   );
 }

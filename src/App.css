@@ -1,16 +1,27 @@
+/* Map unit states — Sobha palette (ivory / champagne / brass / clay) */
+
 .hovered-svg-1 {
-  /* background-color: red; */
-  fill: white;
-  stroke: #26a9e0;
+  fill: #ffffff;
+  stroke: #c6a15b;
 }
+
 .selected {
-  /* background-color: red; */
-  fill: white;
-  stroke: #26a9e0;
+  fill: #ffffff;
+  stroke: #c6a15b;
 }
+
 .location-selected {
-  /* Location path styling for loc1 and loc2 */
-  fill: #ffeb3b !important; /* Bright yellow fill */
-  stroke: #ff5722 !important; /* Orange stroke */
-  stroke-width: 2px !important;
+  /* Route start / end — the strongest state on the map.
+     Matches the route line colour drawn by createSvgMap. */
+  fill: #b4573a !important;
+  stroke: #2b2521 !important;
+  stroke-width: 2.5px !important;
+}
+
+.unit-active:not(.location-selected) {
+  /* Residential tower whose flat list is open.
+     Scoped so a tower that is also a route endpoint keeps the route colour. */
+  fill: #e8d9be !important;
+  stroke: #c6a15b !important;
+  stroke-width: 2.5px !important;
 }

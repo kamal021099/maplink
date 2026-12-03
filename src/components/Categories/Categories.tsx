@@ -28,11 +28,11 @@ export default function Categories({ setSelectedPath }: any) {
   useEffect(() => {
     // highlight the boxes
     // on return highlight "all" the boxes
-    const colorToFill = selectValue === "all" ? "#fef9e0" : "#f3a2a2";
+    const colorToFill = selectValue === "all" ? "#EFE7D8" : "#E8D9BE";
     Object.keys(idMap).map((id) => {
       const el = document.getElementById(id);
       if (el) {
-        el.style.fill = "#fef9e0";
+        el.style.fill = "#EFE7D8";
       }
     });
     categorizedBrands[selectValue].brands.forEach((o) => {
@@ -50,7 +50,7 @@ export default function Categories({ setSelectedPath }: any) {
         onClick={() => {
           setopen(true);
         }}
-        className="p-2 bg-black rounded-lg text-white cursor-pointer font-bold"
+        className="p-2 bg-sobha-ink hover:bg-sobha-bark rounded-lg text-sobha-ivory cursor-pointer font-semibold transition-colors"
       >
         <button>Offers and Categories</button>
       </div>
@@ -58,17 +58,17 @@ export default function Categories({ setSelectedPath }: any) {
       {/* Show selected category with remove option */}
       {selectValue !== "all" && (
         <div className="mt-1   pr-2 pl-1 rounded-lg flex items-center justify-between shadow-sm">
-          <span className="text-[12px] font-bold text-black">
-            <span className="italic font-normal text-black">
+          <span className="text-[12px] font-bold text-sobha-ink">
+            <span className="italic font-normal text-sobha-bronze">
               Category Selected:
             </span>{" "}
-            <span className="italic font-bold text-black">
+            <span className="italic font-bold text-sobha-ink">
               {categorizedBrands[selectValue]?.label}
             </span>
           </span>
           <button
             onClick={() => setSelectValue("all")}
-            className="text-blue-400 hover:text-red-500 hover:bg-red-50 font-bold text-lg p-1 ml-1 w-3 h-3 rounded-full flex items-center justify-center transition-all duration-200"
+            className="text-sobha-brass hover:text-sobha-clay hover:bg-sobha-cream font-bold text-lg p-1 ml-1 w-3 h-3 rounded-full flex items-center justify-center transition-all duration-200"
             title="Remove filter"
           >
             ×
@@ -77,7 +77,7 @@ export default function Categories({ setSelectedPath }: any) {
       )}
 
       <Drawer
-        title="Find your favourite store"
+        title="Explore residences & amenities"
         onClose={() => setopen(false)}
         open={open}
         placement="left"
@@ -113,7 +113,7 @@ export default function Categories({ setSelectedPath }: any) {
                 setSelectedPath(brand.code);
                 setopen(false);
               }}
-              className="py-4 pl-2 flex gap-4 items-center cursor-pointer border-b border-gray-100 hover:bg-gray-50"
+              className="py-4 pl-2 flex gap-4 items-center cursor-pointer border-b border-sobha-sand hover:bg-sobha-cream/60"
               key={brand.code}
             >
               <img
@@ -122,9 +122,9 @@ export default function Categories({ setSelectedPath }: any) {
                 alt={brand.name}
               />
               <div className="flex-1">
-                <h1 className="text-2xl font-semibold">{brand.name}</h1>
+                <h1 className="text-2xl font-serif text-sobha-ink">{brand.name}</h1>
                 {offer && (
-                  <div className="mt-1 inline-block bg-red-500 text-white px-3 py-1 rounded-full text-sm font-bold">
+                  <div className="mt-1 inline-block bg-sobha-clay text-sobha-ivory px-3 py-1 rounded-full text-sm font-semibold">
                     {offer.offerType === "upto" ? "Upto" : "Flat"}{" "}
                     {offer.offerPercent}% OFF
                   </div>
